@@ -1,0 +1,3545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="terracotta">
+  <title>SwapCampus — Campus Second-Hand Marketplace</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Geist+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces: soft, warm coffee, oat-milk cream & espresso brown */
+      --background: #faf5ef;               /* steamed oat-milk cream */
+      --surface-container-low: #f3eadf;    /* warm café latte: cards, panels */
+      --surface-container: #eae0d2;        /* cappuccino foam: section bands, secondary fills */
+      --surface-container-high: #dfd1bf;   /* toasted almond: active wells, hover fills */
+      --surface-elevated: #fdfaf6;         /* sunlit cream card interior */
+
+      /* Ink */
+      --on-surface: #2b1d14;               /* dark roast espresso: headlines, body */
+      --on-surface-variant: #614d40;       /* warm cinnamon mocha: captions, secondary text */
+      --on-surface-muted: #7a6455;         /* lighter roast metadata */
+
+      /* Borders & Rules */
+      --outline: #9b8270;                  /* hazelnut border */
+      --outline-variant: #dccfc0;          /* soft crema hairline */
+      --outline-featured: #b88c6b;         /* caramel highlight border */
+      --outline-emerald: #b5cfc0;          /* sage tint border */
+
+      /* Accents */
+      --primary: #6f442a;                  /* roasted coffee brown: primary actions, focal emphasis */
+      --primary-hover: #583520;            /* deeper espresso hover */
+      --on-primary: #fdfaf6;
+      --primary-container: #efe1d1;        /* warm crema wash: featured arch card */
+      --on-primary-container: #4a2a17;     /* deep mocha ink */
+      --secondary: #8c5a32;                /* caramel amber: kickers, ornamental rules */
+      --tertiary: #3b5e4c;                 /* sage-cardamom green: verified/free/eco counterpoint */
+      --tertiary-container: #e2ede6;       /* pale sage wash: badges & status pills */
+      --on-tertiary-container: #223e30;
+      --error: #a6342a;
+      --error-container: #f8e4e2;
+      --on-error: #ffffff;
+
+      /* Semantic & Focus */
+      --positive: #3b5e4c;
+      --warning: #9e6324;
+      --warning-container: #f5e6d0;
+      --on-warning-container: #633b10;
+      --focus: #6f442a;
+
+      /* Data series */
+      --data-1: #6f442a;
+      --data-2: #3b5e4c;
+      --data-3: #b07c45;
+      --data-4: #8c4a38;
+      --data-context: #b5a697;
+
+      /* Fonts */
+      --font-headline: 'Cormorant Garamond', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', monospace;
+
+      /* Type scale (Dashboard / Explorer) */
+      --display-size:  clamp(2.125rem, 1.5rem + 2.2vw, 3.125rem);
+      --headline-size: clamp(1.375rem, 1.15rem + 0.7vw, 1.875rem);
+      --subhead-size:  clamp(1.0625rem, 1rem + 0.25vw, 1.25rem);
+      --body-size:     clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size:    0.75rem;
+
+      /* Shape */
+      --rounded: 0.5rem;
+      --rounded-lg: 0.875rem;
+      --rounded-arch: 28px 28px 8px 8px;
+      --rounded-full: 9999px;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out:    cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+
+      /* Style effects */
+      --soft-shadow: 0 4px 20px rgba(43, 29, 20, 0.05);
+      --soft-shadow-raised: 0 12px 32px rgba(43, 29, 20, 0.1);
+      --modal-backdrop: rgba(34, 22, 15, 0.55);
+      --overlay-dark: rgba(31, 20, 14, 0.72);
+      --overlay-light: rgba(253, 250, 246, 0.92);
+      --overlay-light-soft: rgba(253, 250, 246, 0.82);
+      --focus-ring: 0 0 0 3px rgba(111, 68, 42, 0.25);
+      --warm-hairline: 1px solid var(--outline-variant);
+      --brass-gradient: linear-gradient(90deg, var(--outline-variant), var(--secondary), var(--outline-variant));
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    img { display: block; max-width: 100%; }
+    button, input, select, textarea { font-family: inherit; }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1280px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Top Masthead / Header */
+    .site-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--warm-hairline);
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .brand-photo-seal {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--rounded);
+      overflow: hidden;
+      border: 1px solid var(--outline-variant);
+      box-shadow: var(--soft-shadow);
+      flex-shrink: 0;
+    }
+    .brand-photo-seal img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .brand-title {
+      font-family: var(--font-headline);
+      font-size: 1.625rem;
+      font-weight: 700;
+      line-height: 1.05;
+      color: var(--on-surface);
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+    .brand-title em {
+      font-style: italic;
+      color: var(--primary);
+    }
+    .brand-subtitle {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--tertiary);
+      margin-top: var(--space-xs);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .hub-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-full);
+      padding: var(--space-xs) var(--space-md) var(--space-xs) var(--space-xs);
+      min-height: 44px;
+      cursor: pointer;
+      color: var(--on-surface);
+      transition: background-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .hub-pill:hover {
+      background: var(--surface-container);
+      box-shadow: var(--soft-shadow);
+    }
+    .hub-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--rounded-full);
+      object-fit: cover;
+      border: 1px solid var(--outline-variant);
+    }
+    .hub-meta {
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      line-height: 1.2;
+    }
+    .hub-name {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .hub-stats {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: 0 var(--space-lg);
+      border-radius: var(--rounded-full);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+      text-decoration: none;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--soft-shadow);
+    }
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+      box-shadow: var(--soft-shadow-raised);
+    }
+
+    .btn-secondary {
+      background-color: var(--surface-elevated);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn-secondary:hover {
+      background-color: var(--surface-container);
+    }
+
+    .btn-ghost {
+      background-color: transparent;
+      color: var(--on-surface-variant);
+      border-color: var(--outline-variant);
+      padding: 0 var(--space-md);
+    }
+    .btn-ghost:hover {
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+    }
+    .btn-ghost.is-active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Hero Editorial Section */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: var(--space-xl);
+      align-items: center;
+    }
+
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--secondary);
+      margin: 0 0 var(--space-sm) 0;
+    }
+
+    .hero-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 600;
+      line-height: 1.06;
+      letter-spacing: -0.015em;
+      margin: 0 0 var(--space-md) 0;
+      color: var(--on-surface);
+    }
+    .hero-title em {
+      font-style: italic;
+      color: var(--primary);
+    }
+
+    .hero-lede {
+      font-size: var(--subhead-size);
+      color: var(--on-surface-variant);
+      max-width: 58ch;
+      margin: 0 0 var(--space-lg) 0;
+      line-height: 1.55;
+    }
+
+    .kpi-arch-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+
+    .arch-card {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-arch);
+      padding: var(--space-lg) var(--space-md) var(--space-md);
+      text-align: center;
+      box-shadow: var(--soft-shadow);
+      transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .arch-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--soft-shadow-raised);
+    }
+    .arch-card.is-featured {
+      background: var(--primary-container);
+      border-color: var(--outline-featured);
+    }
+
+    .arch-label {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--on-surface-variant);
+    }
+    .arch-value {
+      font-family: var(--font-headline);
+      font-size: clamp(1.875rem, 1.5rem + 1.2vw, 2.5rem);
+      font-weight: 700;
+      line-height: 1.1;
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--on-surface);
+      margin: var(--space-xs) 0;
+    }
+    .arch-note {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--tertiary);
+    }
+
+    /* Hero Photographic Frame */
+    .hero-photo-frame {
+      position: relative;
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+      border: 1px solid var(--outline-variant);
+      box-shadow: var(--soft-shadow-raised);
+      background: var(--surface-container);
+      aspect-ratio: 16 / 11;
+    }
+    .hero-photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .hero-photo-caption {
+      position: absolute;
+      left: var(--space-md);
+      right: var(--space-md);
+      bottom: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      background: var(--overlay-light);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.8125rem;
+      color: var(--on-surface);
+    }
+    .hero-photo-caption strong {
+      font-weight: 600;
+    }
+    .hero-caption-tag {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--tertiary);
+      font-weight: 600;
+    }
+
+    /* Ornamental Brass Divider */
+    .ornament-rule {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      color: var(--secondary);
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+    .ornament-rule::before,
+    .ornament-rule::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--brass-gradient);
+    }
+
+    /* Photographic Category Blocks */
+    .section-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+    .section-heading {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      line-height: 1.15;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .section-heading em {
+      font-style: italic;
+      color: var(--primary);
+    }
+    .section-sub {
+      color: var(--on-surface-variant);
+      font-size: 0.9375rem;
+      margin: var(--space-xs) 0 0 0;
+    }
+
+    .category-photo-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .category-photo-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      padding: 0;
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+      background: var(--surface-elevated);
+      cursor: pointer;
+      box-shadow: var(--soft-shadow);
+      transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+    }
+    .category-photo-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--soft-shadow-raised);
+    }
+    .category-photo-card.is-active {
+      border-color: var(--primary);
+      box-shadow: var(--focus-ring);
+    }
+    .category-photo-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      background: var(--surface-container);
+    }
+    .category-photo-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform var(--dur-long) var(--ease-out);
+    }
+    .category-photo-card:hover .category-photo-media img {
+      transform: scale(1.04);
+    }
+    .category-photo-body {
+      padding: var(--space-sm) var(--space-md) var(--space-md);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .category-photo-title {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+    .category-photo-count {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--secondary);
+      font-weight: 600;
+    }
+    .category-photo-card.is-active .category-photo-body {
+      background: var(--primary-container);
+    }
+    .category-photo-card.is-active .category-photo-title {
+      color: var(--on-primary-container);
+    }
+
+    /* Filter & Search Control Bar */
+    .filter-panel {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      box-shadow: var(--soft-shadow);
+    }
+
+    .filter-controls-row {
+      display: grid;
+      grid-template-columns: minmax(220px, 1.4fr) minmax(170px, 1fr) minmax(160px, 0.9fr) auto;
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input-icon {
+      position: absolute;
+      left: 12px;
+      color: var(--on-surface-muted);
+      pointer-events: none;
+      display: inline-flex;
+    }
+
+    .text-input, .select-input, .textarea-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      background: var(--surface-elevated);
+      color: var(--on-surface);
+      font-size: 0.9375rem;
+      transition: box-shadow var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .text-input.has-icon {
+      padding-left: 38px;
+    }
+    .select-input {
+      padding-right: 2.25rem;
+    }
+    .textarea-input {
+      min-height: 92px;
+      padding: var(--space-sm) var(--space-md);
+      resize: vertical;
+    }
+    .text-input:focus, .select-input:focus, .textarea-input:focus {
+      border-color: var(--primary);
+      box-shadow: var(--focus-ring);
+      outline: none;
+    }
+
+    .mode-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-top: var(--space-sm);
+      border-top: var(--warm-hairline);
+    }
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .filter-pill {
+      min-height: 38px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-elevated);
+      color: var(--on-surface-variant);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .filter-pill:hover {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .filter-pill.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Marketplace Card Grid */
+    .listings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .card-wrapper {
+      container-type: inline-size;
+    }
+
+    .listing-card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      box-shadow: var(--soft-shadow);
+      transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .listing-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--soft-shadow-raised);
+    }
+
+    .listing-media {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      background: var(--surface-container);
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .listing-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform var(--dur-long) var(--ease-out);
+    }
+    .listing-card:hover .listing-media img {
+      transform: scale(1.03);
+    }
+
+    .condition-badge {
+      position: absolute;
+      top: var(--space-sm);
+      left: var(--space-sm);
+      padding: 4px 10px;
+      border-radius: var(--rounded-full);
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: var(--overlay-light);
+      color: var(--on-surface);
+      border: 1px solid var(--outline-variant);
+    }
+    .condition-badge.is-new {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      border-color: var(--outline-emerald);
+    }
+
+    .save-btn {
+      position: absolute;
+      top: var(--space-xs);
+      right: var(--space-xs);
+      width: 44px;
+      height: 44px;
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--outline-variant);
+      background: var(--overlay-light);
+      color: var(--on-surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .save-btn:hover {
+      background: var(--surface-elevated);
+      transform: scale(1.05);
+    }
+    .save-btn.is-saved {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .listing-body {
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      flex: 1;
+    }
+
+    .price-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    .price-main {
+      display: inline-flex;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .price-figure {
+      font-family: var(--font-headline);
+      font-size: 1.5rem;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--on-surface);
+    }
+    .price-figure.is-free {
+      color: var(--tertiary);
+    }
+    .savings-pill {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      color: var(--on-tertiary-container);
+      background: var(--tertiary-container);
+      padding: 2px 8px;
+      border-radius: var(--rounded-full);
+      font-weight: 600;
+    }
+    .mode-badge {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 9px;
+      border-radius: var(--rounded-full);
+      background: var(--warning-container);
+      color: var(--on-warning-container);
+    }
+    .mode-badge.is-free {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+
+    .listing-title {
+      font-family: var(--font-headline);
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.25;
+      margin: 0;
+      color: var(--on-surface);
+      cursor: pointer;
+    }
+    .listing-title:hover {
+      color: var(--primary);
+    }
+
+    .listing-note {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .listing-zone-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8125rem;
+      color: var(--secondary);
+      font-weight: 600;
+      margin-top: auto;
+      padding-top: var(--space-xs);
+    }
+
+    .seller-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: var(--warm-hairline);
+    }
+    .seller-mini {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-width: 0;
+    }
+    .seller-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--rounded-full);
+      object-fit: cover;
+      border: 1px solid var(--outline-variant);
+      flex-shrink: 0;
+    }
+    .seller-meta {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25;
+      min-width: 0;
+    }
+    .seller-name {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .seller-verified {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      color: var(--on-surface-muted);
+    }
+
+    .card-inspect-btn {
+      min-height: 38px;
+      padding: 0 12px;
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .card-inspect-btn:hover {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    @container (max-width: 260px) {
+      .seller-footer { flex-direction: column; align-items: stretch; }
+    }
+
+    /* Empty State */
+    .empty-state {
+      background: var(--surface-container-low);
+      border: 1px dashed var(--outline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-2xl) var(--space-lg);
+      text-align: center;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .empty-state.is-visible { display: flex; }
+    .empty-state h3 {
+      font-family: var(--font-headline);
+      font-size: 1.5rem;
+      margin: 0;
+    }
+    .empty-state p {
+      color: var(--on-surface-variant);
+      max-width: 48ch;
+      margin: 0;
+    }
+
+    /* Photographic Feature Cards & Campus Hubs */
+    .features-band {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .features-photo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+
+    .feature-photo-card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--soft-shadow);
+    }
+    .feature-photo-media {
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      background: var(--surface-container);
+    }
+    .feature-photo-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .feature-photo-content {
+      padding: var(--space-md) var(--space-lg) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .feature-photo-content h3 {
+      font-family: var(--font-headline);
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .feature-photo-content p {
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+      line-height: 1.55;
+    }
+
+    .hubs-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-top: var(--space-md);
+      border-top: var(--warm-hairline);
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: var(--warm-hairline);
+      padding-top: var(--space-lg);
+      padding-bottom: var(--space-xl);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+    }
+
+    /* Slide-over Drawers / Modals */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--modal-backdrop);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: flex-end;
+      z-index: 100;
+    }
+    .drawer-backdrop.is-open { display: flex; }
+
+    .drawer-panel {
+      background: var(--background);
+      width: min(560px, 100%);
+      height: 100%;
+      overflow-y: auto;
+      padding: var(--space-xl) var(--space-lg);
+      border-left: 1px solid var(--outline-variant);
+      box-shadow: var(--soft-shadow-raised);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      animation: drawerSlide var(--dur-short) var(--ease-out);
+    }
+    @keyframes drawerSlide {
+      from { transform: translateX(24px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--warm-hairline);
+    }
+    .drawer-title {
+      font-family: var(--font-headline);
+      font-size: 1.625rem;
+      font-weight: 700;
+      margin: 0;
+    }
+    .close-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .close-btn:hover { background: var(--surface-container); }
+
+    .detail-photo {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+      border: 1px solid var(--outline-variant);
+    }
+    .detail-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .seller-profile-box {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .seller-profile-box img {
+      width: 56px;
+      height: 56px;
+      border-radius: var(--rounded-full);
+      object-fit: cover;
+      border: 2px solid var(--outline-variant);
+      flex-shrink: 0;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .form-span-2 { grid-column: span 2; }
+
+    .photo-preset-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .photo-preset-btn {
+      padding: 0;
+      border: 2px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      overflow: hidden;
+      cursor: pointer;
+      background: var(--surface-elevated);
+      display: flex;
+      flex-direction: column;
+      text-align: center;
+      transition: border-color var(--dur-micro) var(--ease-out);
+    }
+    .photo-preset-btn img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+    }
+    .photo-preset-btn span {
+      font-size: 0.6875rem;
+      font-weight: 600;
+      padding: 4px;
+      color: var(--on-surface-variant);
+    }
+    .photo-preset-btn.is-selected {
+      border-color: var(--primary);
+      box-shadow: var(--focus-ring);
+    }
+    .photo-preset-btn.is-selected span {
+      color: var(--primary);
+      background: var(--primary-container);
+    }
+
+    .inline-status {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+      font-weight: 500;
+      display: none;
+    }
+    .inline-status.is-success {
+      display: block;
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      border: 1px solid var(--outline-emerald);
+    }
+    .inline-status.is-error {
+      display: block;
+      background: var(--error-container);
+      color: var(--error);
+      border: 1px solid var(--error);
+    }
+
+    .hub-item-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      background: var(--surface-elevated);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+    }
+    .hub-item-row img {
+      width: 64px;
+      height: 48px;
+      border-radius: var(--rounded);
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 980px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .category-photo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .filter-controls-row { grid-template-columns: 1fr 1fr; }
+      .features-photo-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid { padding: var(--space-md); gap: var(--space-lg); }
+      .kpi-arch-row { grid-template-columns: 1fr; }
+      .category-photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .filter-controls-row { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-span-2 { grid-column: span 1; }
+      .photo-preset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .features-band { padding: var(--space-md); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration:  0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior:     auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Header -->
+    <header class="site-header">
+      <div class="brand-lockup">
+        <div class="brand-photo-seal">
+          <img id="brand-seal-img" alt="SwapCampus coffee-lounge exchange emblem">
+        </div>
+        <div>
+          <h1 class="brand-title">Swap<em>Campus</em></h1>
+          <div class="brand-subtitle">Verified Student Exchange · Zero Shipping</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="hub-pill" id="hub-trigger-btn" onclick="openHubDrawer()">
+          <img id="maya-avatar-img" class="hub-avatar" alt="Maya Lin profile photo">
+          <span class="hub-meta">
+            <span class="hub-name">Maya Lin</span>
+            <span class="hub-stats" id="hub-summary-text">0 saved · 0 requests</span>
+          </span>
+        </button>
+        <button type="button" class="btn btn-primary" onclick="openCreateDrawer()">
+          <i data-lucide="plus" aria-hidden="true" width="18" height="18"></i>
+          <span>List an Item</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero-grid" aria-label="Campus Exchange Overview">
+      <div>
+        <p class="kicker">Circular Campus Trading · Safe On-Campus Meetups</p>
+        <h2 class="hero-title">Buy, trade, or <em>pass it on</em> across campus.</h2>
+        <p class="hero-lede">Skip off-campus shipping and semester waste. Trade textbooks, dorm essentials, electronics, and apparel directly with verified students at library quads and student lounges.</p>
+
+        <div class="kpi-arch-row">
+          <div class="arch-card">
+            <div class="arch-label">Active Listings</div>
+            <div class="arch-value" id="kpi-active-count">14</div>
+            <div class="arch-note">Live on campus</div>
+          </div>
+          <div class="arch-card">
+            <div class="arch-label">Swap &amp; Free</div>
+            <div class="arch-value" id="kpi-swap-count">10</div>
+            <div class="arch-note">Trade-friendly</div>
+          </div>
+          <div class="arch-card is-featured">
+            <div class="arch-label">Est. Student Savings</div>
+            <div class="arch-value" id="kpi-savings-total">$1,269</div>
+            <div class="arch-note">vs. new retail</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-photo-frame">
+        <img id="hero-banner-img" alt="Warm sunlit campus lounge table with stacked textbooks, ceramic latte mug, and headphones">
+        <div class="hero-photo-caption">
+          <span><strong>Today’s Featured Hub:</strong> Main Library West Lobby</span>
+          <span class="hero-caption-tag">Verified .edu Exchange</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="ornament-rule" aria-hidden="true"><span>◆ Browse by Category ◆</span></div>
+
+    <!-- Photographic Category Blocks -->
+    <section aria-label="Browse Categories">
+      <div class="section-header-row">
+        <div>
+          <h2 class="section-heading">Explore Campus <em>Departments</em></h2>
+          <p class="section-sub">Select a category below or show all 14 live listings across five campus zones.</p>
+        </div>
+        <button type="button" class="filter-pill is-active" id="cat-all-btn" onclick="selectCategory('All')">
+          All Items (<span id="count-all">14</span>)
+        </button>
+      </div>
+
+      <div class="category-photo-grid" id="category-photo-grid">
+        <button type="button" class="category-photo-card" data-cat="Textbooks" onclick="selectCategory('Textbooks')">
+          <div class="category-photo-media"><img id="cat-img-Textbooks" alt="Hardcover and spiral textbooks on an oak library table"></div>
+          <div class="category-photo-body">
+            <span class="category-photo-title">Textbooks</span>
+            <span class="category-photo-count" id="count-Textbooks">3</span>
+          </div>
+        </button>
+
+        <button type="button" class="category-photo-card" data-cat="Dorm Essentials" onclick="selectCategory('Dorm Essentials')">
+          <div class="category-photo-media"><img id="cat-img-Dorm" alt="Sunlit dorm desk with pour-over kettle, lamp, and potted plant"></div>
+          <div class="category-photo-body">
+            <span class="category-photo-title">Dorm Essentials</span>
+            <span class="category-photo-count" id="count-Dorm Essentials">3</span>
+          </div>
+        </button>
+
+        <button type="button" class="category-photo-card" data-cat="Electronics" onclick="selectCategory('Electronics')">
+          <div class="category-photo-media"><img id="cat-img-Electronics" alt="Wireless headphones, keyboard, and graphing calculator on walnut desk"></div>
+          <div class="category-photo-body">
+            <span class="category-photo-title">Electronics</span>
+            <span class="category-photo-count" id="count-Electronics">3</span>
+          </div>
+        </button>
+
+        <button type="button" class="category-photo-card" data-cat="Clothing" onclick="selectCategory('Clothing')">
+          <div class="category-photo-media"><img id="cat-img-Clothing" alt="Folded vintage campus crewneck and cobalt waterproof jacket"></div>
+          <div class="category-photo-body">
+            <span class="category-photo-title">Clothing</span>
+            <span class="category-photo-count" id="count-Clothing">2</span>
+          </div>
+        </button>
+
+        <button type="button" class="category-photo-card" data-cat="Free Swaps" onclick="selectCategory('Free Swaps')">
+          <div class="category-photo-media"><img id="cat-img-Free" alt="Free student pass-along crate with mug, books, and stationery"></div>
+          <div class="category-photo-body">
+            <span class="category-photo-title">Free Swaps</span>
+            <span class="category-photo-count" id="count-Free Swaps">4</span>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- Search & Filter Bar -->
+    <section class="filter-panel" aria-label="Search and Filter Marketplace">
+      <div class="filter-controls-row">
+        <div class="field-group">
+          <label class="field-label" for="search-input">Search Items, Courses, or Sellers</label>
+          <div class="input-wrap">
+            <span class="input-icon"><i data-lucide="search" aria-hidden="true" width="16" height="16"></i></span>
+            <input type="search" id="search-input" class="text-input has-icon" placeholder="e.g., Calculus, Sony, Monstera, Chloe…" oninput="handleFilterChange()">
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="zone-select">Campus Meet-up Zone</label>
+          <select id="zone-select" class="select-input" onchange="handleFilterChange()">
+            <option value="All">All Campus Zones</option>
+            <option value="Main Quad &amp; Library">Main Quad &amp; Library</option>
+            <option value="North Dorms">North Dorms</option>
+            <option value="Student Union">Student Union</option>
+            <option value="Engineering &amp; Science">Engineering &amp; Science</option>
+            <option value="South Apartments">South Apartments</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="sort-select">Sort Listings By</label>
+          <select id="sort-select" class="select-input" onchange="handleFilterChange()">
+            <option value="newest">Newest First</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="most-saved">Most Saved</option>
+          </select>
+        </div>
+
+        <button type="button" class="btn btn-ghost" id="saved-only-btn" onclick="toggleSavedOnly()">
+          <i data-lucide="bookmark" aria-hidden="true" width="16" height="16"></i>
+          <span>Saved (<span id="saved-btn-count">0</span>)</span>
+        </button>
+      </div>
+
+      <div class="mode-pills-row">
+        <div class="pill-group" role="group" aria-label="Exchange Mode Filter">
+          <button type="button" class="filter-pill is-active" data-mode="All" onclick="selectMode('All')">All Modes</button>
+          <button type="button" class="filter-pill" data-mode="For Sale" onclick="selectMode('For Sale')">For Sale</button>
+          <button type="button" class="filter-pill" data-mode="Swap / Trade" onclick="selectMode('Swap / Trade')">Swap / Trade</button>
+          <button type="button" class="filter-pill" data-mode="Free Swaps" onclick="selectMode('Free Swaps')">Free Swaps</button>
+        </div>
+
+        <div class="pill-group">
+          <span class="field-label" id="results-summary">Showing 14 items</span>
+          <button type="button" class="filter-pill" onclick="resetFilters()">Reset Filters</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Listings Grid -->
+    <section aria-label="Campus Marketplace Listings">
+      <div class="section-header-row">
+        <div>
+          <h2 class="section-heading" id="listings-heading">All Campus Listings</h2>
+          <p class="section-sub">Click any item photo or seller profile to inspect full details and arrange a campus meet-up.</p>
+        </div>
+      </div>
+
+      <div class="listings-grid" id="listings-grid"></div>
+
+      <div class="empty-state" id="empty-state">
+        <h3>No matching campus listings</h3>
+        <p>Try clearing your search query or switching back to all campus zones and categories.</p>
+        <button type="button" class="btn btn-primary" onclick="resetFilters()">Reset Filters</button>
+      </div>
+    </section>
+
+    <!-- Photographic Feature Cards & Campus Hubs -->
+    <section class="features-band" aria-label="On-Campus Meetups and Circular Impact">
+      <div class="section-header-row">
+        <div>
+          <p class="kicker">Trusted Student Exchange</p>
+          <h2 class="section-heading">Designed for Safe, <em>Coffee-Side</em> Campus Hand-Offs</h2>
+        </div>
+      </div>
+
+      <div class="features-photo-grid">
+        <article class="feature-photo-card">
+          <div class="feature-photo-media">
+            <img id="feat-img-meetups" alt="Sunlit brick library courtyard with wooden bench and coffee exchange">
+          </div>
+          <div class="feature-photo-content">
+            <h3>Well-Lit Campus Hubs</h3>
+            <p>Meet directly in verified public lounges—Main Library West Lobby, Student Union Atrium, or North Dorm Commons—never at private addresses.</p>
+          </div>
+        </article>
+
+        <article class="feature-photo-card">
+          <div class="feature-photo-media">
+            <img id="feat-img-circular" alt="Reusable canvas tote with textbooks, ceramic mug, and campus foliage">
+          </div>
+          <div class="feature-photo-content">
+            <h3>SDG 12 Circular Trading</h3>
+            <p>Keep working electronics, lab gear, and course readers circulating across graduating classes with zero cardboard packaging or shipping miles.</p>
+          </div>
+        </article>
+
+        <article class="feature-photo-card">
+          <div class="feature-photo-media">
+            <img id="feat-img-verified" alt="Student lounge oak table with espresso cup, notebook, and campus ID lanyard">
+          </div>
+          <div class="feature-photo-content">
+            <h3>Verified Student Profiles</h3>
+            <p>Every listing displays the seller’s campus zone, completed hand-offs, and swap preferences before you propose a meet-up time.</p>
+          </div>
+        </article>
+      </div>
+
+      <div class="hubs-strip">
+        <span class="field-label">Quick-Filter Meet-up Zone:</span>
+        <button type="button" class="filter-pill" onclick="jumpToZone('Main Quad & Library')">Main Quad &amp; Library</button>
+        <button type="button" class="filter-pill" onclick="jumpToZone('North Dorms')">North Dorms</button>
+        <button type="button" class="filter-pill" onclick="jumpToZone('Student Union')">Student Union</button>
+        <button type="button" class="filter-pill" onclick="jumpToZone('Engineering & Science')">Engineering &amp; Science</button>
+        <button type="button" class="filter-pill" onclick="jumpToZone('South Apartments')">South Apartments</button>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div>
+        <strong>SwapCampus</strong> · Circular Student Exchange supporting SDG 12 Responsible Consumption on Campus.
+      </div>
+      <div>
+        Meet in well-lit campus hubs: Main Library Lobby, Student Union Atrium, or North Dorm Commons.
+      </div>
+    </footer>
+  </div>
+
+  <!-- Item & Seller Detail Drawer -->
+  <div class="drawer-backdrop" id="detail-drawer" role="dialog" aria-modal="true" aria-labelledby="detail-drawer-title" onclick="handleBackdropClick(event, 'detail-drawer')">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <h2 class="drawer-title" id="detail-drawer-title">Item Details</h2>
+        <button type="button" class="close-btn" aria-label="Close item details" onclick="closeDrawer('detail-drawer')">
+          <i data-lucide="x" aria-hidden="true" width="20" height="20"></i>
+        </button>
+      </div>
+
+      <div class="detail-photo">
+        <img id="detail-img" alt="Selected listing product photograph">
+      </div>
+
+      <div class="price-row">
+        <div class="price-main">
+          <span class="price-figure" id="detail-price">$32</span>
+          <span class="savings-pill" id="detail-savings">Save $148 vs. retail</span>
+        </div>
+        <span class="mode-badge" id="detail-mode">Swap OK</span>
+      </div>
+
+      <div>
+        <span class="field-label" id="detail-meta-line">Textbooks · Like New</span>
+        <h3 class="section-heading" id="detail-title" style="margin-top: var(--space-xs);">Item Title</h3>
+        <p id="detail-description" style="color: var(--on-surface-variant); margin: var(--space-sm) 0 0;"></p>
+      </div>
+
+      <div style="background: var(--surface-container-low); padding: var(--space-md); border-radius: var(--rounded); border: 1px solid var(--outline-variant);">
+        <span class="field-label">On-Campus Meet-up Spot</span>
+        <div style="font-weight: 600; margin-top: var(--space-xs);" id="detail-meetup">Main Quad &amp; Library · Main Library West Lobby</div>
+      </div>
+
+      <div class="seller-profile-box">
+        <img id="detail-seller-avatar" alt="Seller portrait">
+        <div>
+          <div style="font-weight: 700; font-size: 1rem;" id="detail-seller-name">Liam Carter</div>
+          <div style="font-size: 0.8125rem; color: var(--on-surface-variant);" id="detail-seller-bio">Applied Math ’27 · 9 verified campus swaps</div>
+        </div>
+      </div>
+
+      <form id="meetup-request-form" onsubmit="submitMeetupRequest(event)" style="display: grid; gap: var(--space-md); border-top: var(--warm-hairline); padding-top: var(--space-md);">
+        <h4 style="margin: 0; font-family: var(--font-headline); font-size: 1.25rem;">Arrange Meet-up or Propose Swap</h4>
+        <div class="field-group">
+          <label class="field-label" for="request-time-select">Preferred Campus Meet-up Window</label>
+          <select id="request-time-select" class="select-input">
+            <option value="Today · 3:30 PM – 4:15 PM">Today · 3:30 PM – 4:15 PM</option>
+            <option value="Tomorrow · 12:15 PM – 1:00 PM">Tomorrow · 12:15 PM – 1:00 PM</option>
+            <option value="Tomorrow · 4:30 PM – 5:15 PM">Tomorrow · 4:30 PM – 5:15 PM</option>
+            <option value="Friday · 2:00 PM – 3:00 PM">Friday · 2:00 PM – 3:00 PM</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="request-note-input">Message or Swap Offer to Seller</label>
+          <textarea id="request-note-input" class="textarea-input" placeholder="Hi! Can we meet near the lobby espresso stand?"></textarea>
+        </div>
+
+        <div class="inline-status" id="detail-status-msg"></div>
+
+        <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap;">
+          <button type="submit" class="btn btn-primary" id="detail-request-btn" style="flex: 1;">Send Meet-up Request</button>
+          <button type="button" class="btn btn-secondary" id="detail-save-btn" onclick="toggleDetailSave()">Save Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Create Listing Drawer -->
+  <div class="drawer-backdrop" id="create-drawer" role="dialog" aria-modal="true" aria-labelledby="create-drawer-title" onclick="handleBackdropClick(event, 'create-drawer')">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <h2 class="drawer-title" id="create-drawer-title">List an Item on SwapCampus</h2>
+        <button type="button" class="close-btn" aria-label="Close listing form" onclick="closeDrawer('create-drawer')">
+          <i data-lucide="x" aria-hidden="true" width="20" height="20"></i>
+        </button>
+      </div>
+
+      <form id="create-listing-form" onsubmit="publishListing(event)" style="display: grid; gap: var(--space-md);">
+        <div class="field-group">
+          <label class="field-label" for="new-title">Item Title</label>
+          <input type="text" id="new-title" class="text-input" required placeholder="e.g., Linear Algebra 6th Ed. Hardcover">
+        </div>
+
+        <div class="form-grid">
+          <div class="field-group">
+            <label class="field-label" for="new-category">Category</label>
+            <select id="new-category" class="select-input">
+              <option value="Textbooks">Textbooks</option>
+              <option value="Dorm Essentials">Dorm Essentials</option>
+              <option value="Electronics">Electronics</option>
+              <option value="Clothing">Clothing</option>
+              <option value="Free Swaps">Free Swaps</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="new-condition">Condition</label>
+            <select id="new-condition" class="select-input">
+              <option value="Like New">Like New</option>
+              <option value="Brand New">Brand New</option>
+              <option value="Gently Used">Gently Used</option>
+              <option value="Well Loved">Well Loved</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="new-mode">Exchange Mode</label>
+            <select id="new-mode" class="select-input" onchange="handleNewModeChange()">
+              <option value="Sale or Swap">Sale or Swap</option>
+              <option value="For Sale Only">For Sale Only</option>
+              <option value="Trade Only">Trade Only</option>
+              <option value="Free Swap">Free Swap</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="new-price">Price (USD)</label>
+            <input type="number" id="new-price" class="text-input" min="0" max="1500" value="20">
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="new-retail">Est. New Retail (USD)</label>
+            <input type="number" id="new-retail" class="text-input" min="0" max="3000" value="75">
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="new-zone">Campus Meet-up Zone</label>
+            <select id="new-zone" class="select-input">
+              <option value="Main Quad &amp; Library">Main Quad &amp; Library</option>
+              <option value="North Dorms">North Dorms</option>
+              <option value="Student Union">Student Union</option>
+              <option value="Engineering &amp; Science">Engineering &amp; Science</option>
+              <option value="South Apartments">South Apartments</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="new-landmark">Exact Meet-up Landmark</label>
+          <input type="text" id="new-landmark" class="text-input" value="Main Library West Lobby">
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="new-swap-for">Looking to Swap For (Optional)</label>
+          <input type="text" id="new-swap-for" class="text-input" placeholder="e.g., French press, desk organizer, or sci-fi paperback">
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="new-notes">Item Details &amp; Notes</label>
+          <textarea id="new-notes" class="textarea-input" placeholder="Share condition details, included accessories, or class compatibility…"></textarea>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Select Studio Product Photo</span>
+          <div class="photo-preset-grid" id="photo-preset-grid">
+            <button type="button" class="photo-preset-btn is-selected" data-preset="preset-book" onclick="selectPhotoPreset('preset-book')">
+              <img id="preset-img-book" alt="Textbooks studio photo">
+              <span>Books</span>
+            </button>
+            <button type="button" class="photo-preset-btn" data-preset="preset-tech" onclick="selectPhotoPreset('preset-tech')">
+              <img id="preset-img-tech" alt="Electronics studio photo">
+              <span>Tech</span>
+            </button>
+            <button type="button" class="photo-preset-btn" data-preset="preset-dorm" onclick="selectPhotoPreset('preset-dorm')">
+              <img id="preset-img-dorm" alt="Dorm essentials studio photo">
+              <span>Dorm</span>
+            </button>
+            <button type="button" class="photo-preset-btn" data-preset="preset-apparel" onclick="selectPhotoPreset('preset-apparel')">
+              <img id="preset-img-apparel" alt="Clothing studio photo">
+              <span>Apparel</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="inline-status" id="create-status-msg"></div>
+
+        <div style="display: flex; gap: var(--space-sm); justify-content: flex-end;">
+          <button type="button" class="btn btn-secondary" onclick="closeDrawer('create-drawer')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Publish Listing</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Maya Lin Campus Hub Drawer -->
+  <div class="drawer-backdrop" id="hub-drawer" role="dialog" aria-modal="true" aria-labelledby="hub-drawer-title" onclick="handleBackdropClick(event, 'hub-drawer')">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <h2 class="drawer-title" id="hub-drawer-title">Maya Lin · Campus Hub</h2>
+        <button type="button" class="close-btn" aria-label="Close campus hub" onclick="closeDrawer('hub-drawer')">
+          <i data-lucide="x" aria-hidden="true" width="20" height="20"></i>
+        </button>
+      </div>
+
+      <div class="seller-profile-box">
+        <img id="hub-profile-avatar" alt="Maya Lin portrait">
+        <div>
+          <div style="font-weight: 700;">Maya Lin · Environmental Studies ’26</div>
+          <div style="font-size: 0.8125rem; color: var(--on-surface-variant);">Verified Campus Member · Preferred Hub: Main Library West Lobby</div>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="section-heading" style="font-size: 1.25rem; margin-bottom: var(--space-sm);">Saved Listings</h3>
+        <div id="hub-saved-list" style="display: grid; gap: var(--space-sm);"></div>
+      </div>
+
+      <div>
+        <h3 class="section-heading" style="font-size: 1.25rem; margin-bottom: var(--space-sm);">Sent Meet-up &amp; Swap Requests</h3>
+        <div id="hub-requests-list" style="display: grid; gap: var(--space-sm);"></div>
+      </div>
+
+      <div>
+        <h3 class="section-heading" style="font-size: 1.25rem; margin-bottom: var(--space-sm);">Your Published Listings</h3>
+        <div id="hub-user-listings" style="display: grid; gap: var(--space-sm);"></div>
+      </div>
+    </div>
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    // =========================================================================
+    // 1. REALISTIC PHOTOGRAPHIC STUDIO RENDERER (HTML5 Canvas -> JPEG Data URI)
+    // =========================================================================
+    const PHOTO_CACHE = {};
+
+    function seededRandom(seed) {
+      let s = seed % 2147483647;
+      if (s <= 0) s += 2147483646;
+      return function() {
+        s = (s * 16807) % 2147483647;
+        return (s - 1) / 2147483646;
+      };
+    }
+
+    function applyFilmGrain(ctx, w, h, amount, seed) {
+      const rand = seededRandom(seed || 42);
+      ctx.save();
+      const count = Math.floor((w * h) / 48);
+      for (let i = 0; i < count; i++) {
+        const x = rand() * w;
+        const y = rand() * h;
+        const light = rand() > 0.5;
+        ctx.fillStyle = light ? `rgba(255, 248, 238, ${amount})` : `rgba(38, 24, 16, ${amount})`;
+        ctx.fillRect(x, y, 1.5, 1.5);
+      }
+      ctx.restore();
+    }
+
+    function drawStudioBackdrop(ctx, w, h, topCol, botCol, woodCol, woodDark, horizonY, seed) {
+      const rand = seededRandom(seed || 101);
+      // Warm softbox wall gradient
+      const bg = ctx.createLinearGradient(0, 0, w * 0.4, horizonY);
+      bg.addColorStop(0, topCol);
+      bg.addColorStop(1, botCol);
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, horizonY + 4);
+
+      // Sunlit window light shaft
+      const shaft = ctx.createLinearGradient(0, 0, w * 0.85, horizonY);
+      shaft.addColorStop(0, 'rgba(255, 244, 224, 0.34)');
+      shaft.addColorStop(0.55, 'rgba(255, 236, 206, 0.14)');
+      shaft.addColorStop(1, 'rgba(255, 236, 206, 0)');
+      ctx.fillStyle = shaft;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.08, 0);
+      ctx.lineTo(w * 0.56, 0);
+      ctx.lineTo(w * 0.92, horizonY);
+      ctx.lineTo(w * 0.28, horizonY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Out-of-focus warm bokeh orbs
+      for (let i = 0; i < 9; i++) {
+        const bx = rand() * w;
+        const by = rand() * (horizonY * 0.88);
+        const br = 18 + rand() * 44;
+        const rg = ctx.createRadialGradient(bx, by, 2, bx, by, br);
+        rg.addColorStop(0, 'rgba(255, 245, 226, 0.22)');
+        rg.addColorStop(0.7, 'rgba(245, 220, 185, 0.08)');
+        rg.addColorStop(1, 'rgba(245, 220, 185, 0)');
+        ctx.fillStyle = rg;
+        ctx.beginPath();
+        ctx.arc(bx, by, br, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Natural oak / walnut tabletop
+      const tableGrad = ctx.createLinearGradient(0, horizonY, 0, h);
+      tableGrad.addColorStop(0, woodCol);
+      tableGrad.addColorStop(1, woodDark);
+      ctx.fillStyle = tableGrad;
+      ctx.fillRect(0, horizonY, w, h - horizonY);
+
+      // Subtle horizon edge highlight
+      ctx.fillStyle = 'rgba(255, 244, 225, 0.22)';
+      ctx.fillRect(0, horizonY, w, 2);
+
+      // Realistic wood grain streaks
+      ctx.save();
+      for (let i = 0; i < 44; i++) {
+        const gy = horizonY + 4 + rand() * (h - horizonY - 6);
+        const alpha = 0.04 + rand() * 0.07;
+        ctx.strokeStyle = rand() > 0.4 ? `rgba(42, 24, 14, ${alpha})` : `rgba(255, 232, 200, ${alpha * 0.7})`;
+        ctx.lineWidth = 0.8 + rand() * 1.8;
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.bezierCurveTo(w * 0.3, gy + (rand() - 0.5) * 6, w * 0.7, gy + (rand() - 0.5) * 6, w, gy + (rand() - 0.5) * 3);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawContactShadow(ctx, cx, cy, rx, ry, alpha) {
+      ctx.save();
+      const g = ctx.createRadialGradient(cx, cy, rx * 0.15, cx, cy, rx);
+      g.addColorStop(0, `rgba(28, 17, 10, ${alpha})`);
+      g.addColorStop(0.65, `rgba(28, 17, 10, ${alpha * 0.4})`);
+      g.addColorStop(1, 'rgba(28, 17, 10, 0)');
+      ctx.translate(cx, cy);
+      ctx.scale(1, ry / rx);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(0, 0, rx, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function drawMonsteraLeaf(ctx, cx, cy, scale, rot, hueShift) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rot);
+      ctx.scale(scale, scale);
+
+      const lg = ctx.createLinearGradient(-45, -60, 45, 65);
+      lg.addColorStop(0, hueShift ? '#4a7a52' : '#3d6b47');
+      lg.addColorStop(0.55, '#2b5235');
+      lg.addColorStop(1, '#1d3b25');
+
+      ctx.fillStyle = lg;
+      ctx.beginPath();
+      ctx.moveTo(0, -68);
+      ctx.bezierCurveTo(38, -64, 58, -22, 48, 18);
+      ctx.bezierCurveTo(40, 48, 18, 66, 0, 74);
+      ctx.bezierCurveTo(-18, 66, -40, 48, -48, 18);
+      ctx.bezierCurveTo(-58, -22, -38, -64, 0, -68);
+      ctx.closePath();
+      ctx.fill();
+
+      // Fenestration cutouts (natural leaf slits)
+      ctx.globalCompositeOperation = 'destination-out';
+      const slits = [[-36, -18, -14, -8], [36, -14, 15, -6], [-40, 12, -16, 16], [38, 18, 15, 22]];
+      slits.forEach(([x1, y1, x2, y2]) => {
+        ctx.beginPath();
+        ctx.moveTo(x1 * 1.35, y1 - 5);
+        ctx.quadraticCurveTo(x2, y2, x1 * 1.35, y1 + 6);
+        ctx.fill();
+      });
+      ctx.globalCompositeOperation = 'source-over';
+
+      // Center midrib & lateral veins
+      ctx.strokeStyle = 'rgba(176, 214, 172, 0.35)';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(0, -64);
+      ctx.lineTo(0, 72);
+      ctx.stroke();
+
+      ctx.lineWidth = 1.2;
+      [-32, -12, 10, 32].forEach(vy => {
+        ctx.beginPath();
+        ctx.moveTo(0, vy);
+        ctx.quadraticCurveTo(18, vy - 5, 34, vy + 4);
+        ctx.moveTo(0, vy);
+        ctx.quadraticCurveTo(-18, vy - 5, -34, vy + 4);
+        ctx.stroke();
+      });
+
+      // Soft specular wax sheen
+      const sheen = ctx.createRadialGradient(-14, -22, 2, -10, -18, 38);
+      sheen.addColorStop(0, 'rgba(255, 255, 240, 0.22)');
+      sheen.addColorStop(1, 'rgba(255, 255, 240, 0)');
+      ctx.fillStyle = sheen;
+      ctx.beginPath();
+      ctx.arc(-10, -18, 38, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawCeramicMug(ctx, x, y, w, h, bodyCol, coffeeTop) {
+      drawContactShadow(ctx, x + w * 0.52, y + h + 4, w * 0.72, 12, 0.34);
+      // Handle
+      ctx.save();
+      ctx.strokeStyle = bodyCol;
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.arc(x + w - 2, y + h * 0.48, h * 0.26, -Math.PI * 0.48, Math.PI * 0.48);
+      ctx.stroke();
+      ctx.restore();
+
+      // Mug body cylinder
+      const mg = ctx.createLinearGradient(x, y, x + w, y);
+      mg.addColorStop(0, '#cfc2b2');
+      mg.addColorStop(0.28, bodyCol);
+      mg.addColorStop(0.78, '#b5a492');
+      mg.addColorStop(1, '#8c7a68');
+      ctx.fillStyle = mg;
+      drawRoundedRect(ctx, x, y, w, h, 10);
+      ctx.fill();
+
+      // Rim & Coffee surface
+      ctx.fillStyle = '#ede3d7';
+      ctx.beginPath();
+      ctx.ellipse(x + w / 2, y + 6, w / 2, 11, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (coffeeTop) {
+        ctx.fillStyle = '#4a2b18';
+        ctx.beginPath();
+        ctx.ellipse(x + w / 2, y + 7, w / 2 - 4, 8.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Latte foam heart/rosetta
+        ctx.fillStyle = 'rgba(244, 230, 212, 0.85)';
+        ctx.beginPath();
+        ctx.ellipse(x + w / 2, y + 7, w * 0.16, 4.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawBook3D(ctx, x, y, w, h, coverDark, coverLight, spineCol, titleText, accentCol) {
+      drawContactShadow(ctx, x + w * 0.52, y + h + 8, w * 0.62, 14, 0.36);
+
+      // Pages thickness
+      ctx.fillStyle = '#efe7da';
+      drawRoundedRect(ctx, x + 8, y + 6, w, h, 4);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(130, 110, 90, 0.32)';
+      ctx.lineWidth = 1;
+      for (let py = y + 10; py < y + h; py += 3.5) {
+        ctx.beginPath();
+        ctx.moveTo(x + w + 1, py);
+        ctx.lineTo(x + w + 7, py);
+        ctx.stroke();
+      }
+
+      // Cover
+      const cg = ctx.createLinearGradient(x, y, x + w, y + h);
+      cg.addColorStop(0, coverLight);
+      cg.addColorStop(1, coverDark);
+      ctx.fillStyle = cg;
+      drawRoundedRect(ctx, x, y, w, h, 5);
+      ctx.fill();
+
+      // Spine crease
+      ctx.fillStyle = spineCol;
+      ctx.fillRect(x, y + 2, 16, h - 4);
+      ctx.fillStyle = 'rgba(255,255,255,0.16)';
+      ctx.fillRect(x + 16, y + 2, 2, h - 4);
+
+      // Foil band / emblem
+      if (accentCol) {
+        ctx.fillStyle = accentCol;
+        ctx.fillRect(x + 28, y + 26, w - 44, 4);
+      }
+
+      if (titleText) {
+        ctx.fillStyle = '#f8f1e6';
+        ctx.font = 'bold 14px Georgia, serif';
+        ctx.fillText(titleText, x + 28, y + 54);
+      }
+    }
+
+    function renderHeroPhoto() {
+      const w = 960, h = 660;
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+
+      // Warm coffee-house campus lounge backdrop
+      drawStudioBackdrop(ctx, w, h, '#e8d7c3', '#c8ae92', '#8f5f3c', '#573620', 390, 11);
+
+      // Soft campus quad window frames in background bokeh
+      ctx.save();
+      ctx.fillStyle = 'rgba(255, 245, 228, 0.24)';
+      drawRoundedRect(ctx, 70, 38, 210, 290, 95);
+      ctx.fill();
+      drawRoundedRect(ctx, 320, 38, 210, 290, 95);
+      ctx.fill();
+      ctx.restore();
+
+      // Potted Monstera on left back of oak table
+      drawContactShadow(ctx, 185, 430, 82, 22, 0.35);
+      const potG = ctx.createLinearGradient(125, 310, 245, 430);
+      potG.addColorStop(0, '#c8734d');
+      potG.addColorStop(1, '#843f23');
+      ctx.fillStyle = potG;
+      ctx.beginPath();
+      ctx.moveTo(132, 315);
+      ctx.lineTo(238, 315);
+      ctx.lineTo(220, 425);
+      ctx.lineTo(150, 425);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#d3815b';
+      drawRoundedRect(ctx, 126, 304, 118, 18, 5);
+      ctx.fill();
+
+      drawMonsteraLeaf(ctx, 155, 232, 0.92, -0.45, true);
+      drawMonsteraLeaf(ctx, 212, 212, 1.05, 0.35, false);
+      drawMonsteraLeaf(ctx, 184, 265, 0.8, 0.08, true);
+
+      // Stacked Textbooks in center
+      drawBook3D(ctx, 305, 380, 260, 175, '#2b4738', '#426b55', '#20362a', 'CALCULUS 9E', '#d8b47c');
+      drawBook3D(ctx, 326, 342, 230, 150, '#6e3622', '#944f35', '#522616', 'MICROECON READER', '#e7cfa6');
+
+      // Matte Wireless Headphones resting beside books
+      drawContactShadow(ctx, 685, 515, 115, 28, 0.38);
+      ctx.save();
+      ctx.strokeStyle = '#332822';
+      ctx.lineWidth = 22;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(685, 425, 86, Math.PI * 1.08, Math.PI * 1.92);
+      ctx.stroke();
+      // Champagne metallic yokes
+      ctx.strokeStyle = '#c8a87e';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(605, 435); ctx.lineTo(608, 466);
+      ctx.moveTo(765, 435); ctx.lineTo(762, 466);
+      ctx.stroke();
+      // Plush earcups
+      [608, 762].forEach((ex) => {
+        const eg = ctx.createRadialGradient(ex - 6, 480, 4, ex, 488, 36);
+        eg.addColorStop(0, '#5a4a42');
+        eg.addColorStop(1, '#261d19');
+        ctx.fillStyle = eg;
+        ctx.beginPath();
+        ctx.ellipse(ex, 488, 28, 38, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+
+      // Ceramic Pour-Over Latte Mug foreground right
+      drawCeramicMug(ctx, 780, 435, 92, 96, '#e6dacb', true);
+
+      // Warm golden lens flare + film grain
+      const flare = ctx.createRadialGradient(180, 85, 10, 180, 85, 340);
+      flare.addColorStop(0, 'rgba(255, 238, 200, 0.28)');
+      flare.addColorStop(1, 'rgba(255, 238, 200, 0)');
+      ctx.fillStyle = flare;
+      ctx.fillRect(0, 0, w, h);
+
+      applyFilmGrain(ctx, w, h, 0.035, 7);
+      return c.toDataURL('image/jpeg', 0.92);
+    }
+
+    function renderProductPhoto(key) {
+      if (PHOTO_CACHE[key]) return PHOTO_CACHE[key];
+      const w = 560, h = 420;
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+
+      if (key === 'item-1' || key === 'preset-book') {
+        // Calculus: Early Transcendentals (9th Ed.)
+        drawStudioBackdrop(ctx, w, h, '#efe2d2', '#d7c3ab', '#9c6e49', '#644228', 250, 101);
+        drawBook3D(ctx, 130, 118, 290, 210, '#1e3545', '#2f526b', '#162733', 'CALCULUS', '#d8a657');
+        // Wave graph artwork on book cover
+        ctx.strokeStyle = 'rgba(244, 214, 156, 0.8)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let gx = 165; gx < 390; gx += 4) {
+          const gy = 235 + Math.sin((gx - 165) * 0.045) * 28;
+          if (gx === 165) ctx.moveTo(gx, gy);
+          else ctx.lineTo(gx, gy);
+        }
+        ctx.stroke();
+        // Ribbon bookmark
+        ctx.fillStyle = '#a8442a';
+        ctx.fillRect(365, 315, 14, 48);
+        // Tortoiseshell glasses beside book
+        ctx.strokeStyle = '#4c2c18';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(445, 325, 16, 0, Math.PI * 2);
+        ctx.arc(485, 325, 16, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (key === 'item-2') {
+        // 3.2 cu. ft. Compact Dorm Mini-Fridge
+        drawStudioBackdrop(ctx, w, h, '#f2e8da', '#dfd0be', '#b8906a', '#7c5838', 295, 202);
+        drawContactShadow(ctx, 280, 360, 138, 22, 0.4);
+        // Main stainless/cream body
+        const fg = ctx.createLinearGradient(175, 85, 385, 355);
+        fg.addColorStop(0, '#eae6df');
+        fg.addColorStop(0.45, '#d2cdc5');
+        fg.addColorStop(1, '#a9a299');
+        ctx.fillStyle = fg;
+        drawRoundedRect(ctx, 178, 82, 204, 275, 12);
+        ctx.fill();
+        // Freezer door seam
+        ctx.fillStyle = '#756e67';
+        ctx.fillRect(180, 162, 200, 3);
+        // Recessed handles
+        ctx.fillStyle = '#8b837a';
+        drawRoundedRect(ctx, 356, 102, 10, 44, 3); ctx.fill();
+        drawRoundedRect(ctx, 356, 184, 10, 66, 3); ctx.fill();
+        // Ceramic plant & bowl on top
+        drawCeramicMug(ctx, 212, 42, 46, 40, '#d8c2aa', false);
+        drawMonsteraLeaf(ctx, 235, 32, 0.34, -0.2, true);
+      } else if (key === 'item-3' || key === 'preset-tech') {
+        // Sony WH-1000XM4 Noise-Canceling Headphones
+        drawStudioBackdrop(ctx, w, h, '#eadccb', '#cbb59c', '#734d32', '#472c1a', 255, 303);
+        // Hard travel case behind
+        drawContactShadow(ctx, 165, 290, 92, 22, 0.35);
+        const cg = ctx.createLinearGradient(95, 175, 235, 290);
+        cg.addColorStop(0, '#443c38');
+        cg.addColorStop(1, '#221d1b');
+        ctx.fillStyle = cg;
+        drawRoundedRect(ctx, 96, 172, 138, 122, 42);
+        ctx.fill();
+        ctx.strokeStyle = '#6c5c52';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Headphones center-right
+        drawContactShadow(ctx, 348, 336, 118, 22, 0.42);
+        ctx.strokeStyle = '#25201e';
+        ctx.lineWidth = 24;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(348, 225, 92, Math.PI * 1.06, Math.PI * 1.94);
+        ctx.stroke();
+        // Champagne gold hinges
+        ctx.fillStyle = '#c8a678';
+        ctx.fillRect(256, 224, 14, 24);
+        ctx.fillRect(426, 224, 14, 24);
+        // Plush leather earcups
+        [264, 432].forEach(ex => {
+          const eg = ctx.createRadialGradient(ex - 6, 286, 6, ex, 292, 44);
+          eg.addColorStop(0, '#4e4440');
+          eg.addColorStop(0.7, '#27211f');
+          eg.addColorStop(1, '#171312');
+          ctx.fillStyle = eg;
+          ctx.beginPath();
+          ctx.ellipse(ex, 292, 32, 44, 0, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      } else if (key === 'item-4' || key === 'preset-apparel') {
+        // Vintage Campus Crewneck Sweatshirt (Size M)
+        drawStudioBackdrop(ctx, w, h, '#f1e6d8', '#dbccb8', '#aa8460', '#735337', 270, 404);
+        drawContactShadow(ctx, 280, 342, 165, 28, 0.34);
+        // Folded heavyweight oatmeal-mocha fleece crewneck
+        const sg = ctx.createLinearGradient(125, 115, 435, 340);
+        sg.addColorStop(0, '#dfd4c6');
+        sg.addColorStop(0.55, '#cbbba8');
+        sg.addColorStop(1, '#ad9b86');
+        ctx.fillStyle = sg;
+        drawRoundedRect(ctx, 130, 128, 300, 212, 22);
+        ctx.fill();
+        // Sleeves folded across
+        ctx.fillStyle = '#baa894';
+        drawRoundedRect(ctx, 118, 168, 64, 154, 18); ctx.fill();
+        drawRoundedRect(ctx, 378, 168, 64, 154, 18); ctx.fill();
+        // Ribbed collar & V-stitch
+        ctx.strokeStyle = '#8b7762';
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.arc(280, 134, 48, 0.15, Math.PI - 0.15);
+        ctx.stroke();
+        // Subtle espresso varsity print
+        ctx.fillStyle = '#5d3b27';
+        ctx.font = 'bold 24px Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('CAMPUS 94', 280, 232);
+        ctx.textAlign = 'left';
+      } else if (key === 'item-5' || key === 'preset-dorm') {
+        // Potted Monstera Cutting + Bamboo Stand
+        drawStudioBackdrop(ctx, w, h, '#f3ebde', '#dfd1be', '#b38862', '#755336', 300, 505);
+        drawContactShadow(ctx, 280, 370, 96, 18, 0.35);
+        // Bamboo cross stand
+        ctx.fillStyle = '#b98b52';
+        ctx.fillRect(210, 270, 14, 102);
+        ctx.fillRect(336, 270, 14, 102);
+        ctx.fillRect(202, 315, 156, 12);
+        // Ceramic cream planter
+        const pg = ctx.createLinearGradient(212, 195, 348, 318);
+        pg.addColorStop(0, '#f5ede2');
+        pg.addColorStop(1, '#cfc0ad');
+        ctx.fillStyle = pg;
+        drawRoundedRect(ctx, 214, 196, 132, 118, 16);
+        ctx.fill();
+        // Lush fenestrated Monstera leaves
+        drawMonsteraLeaf(ctx, 224, 140, 0.85, -0.45, true);
+        drawMonsteraLeaf(ctx, 336, 132, 0.92, 0.42, false);
+        drawMonsteraLeaf(ctx, 280, 102, 1.0, 0.04, true);
+      } else if (key === 'item-6') {
+        // TI-84 Plus CE Graphing Calculator (Mint)
+        drawStudioBackdrop(ctx, w, h, '#ede3d6', '#d8cab8', '#98704e', '#634329', 265, 606);
+        // Engineering grid notepad beneath
+        ctx.fillStyle = '#f8f3eb';
+        drawRoundedRect(ctx, 105, 110, 340, 235, 6);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(130, 150, 140, 0.25)';
+        ctx.lineWidth = 1;
+        for (let gx = 120; gx < 435; gx += 18) {
+          ctx.beginPath(); ctx.moveTo(gx, 118); ctx.lineTo(gx, 336); ctx.stroke();
+        }
+        for (let gy = 124; gy < 336; gy += 18) {
+          ctx.beginPath(); ctx.moveTo(115, gy); ctx.lineTo(435, gy); ctx.stroke();
+        }
+        // Mint calculator body
+        drawContactShadow(ctx, 290, 345, 108, 22, 0.36);
+        const tg = ctx.createLinearGradient(205, 62, 365, 345);
+        tg.addColorStop(0, '#a8d1c2');
+        tg.addColorStop(1, '#77ab98');
+        ctx.fillStyle = tg;
+        drawRoundedRect(ctx, 206, 62, 152, 276, 18);
+        ctx.fill();
+        // Beveled screen
+        ctx.fillStyle = '#242c29';
+        drawRoundedRect(ctx, 224, 80, 116, 86, 8);
+        ctx.fill();
+        ctx.fillStyle = '#e7f2ed';
+        ctx.fillRect(232, 88, 100, 70);
+        // Plotted parabola on screen
+        ctx.strokeStyle = '#2c6b53';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let px = -35; px <= 35; px += 2) {
+          const sx = 282 + px;
+          const sy = 148 - (px * px) * 0.04;
+          if (px === -35) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+        // Keypad rows
+        for (let r = 0; r < 5; r++) {
+          for (let col = 0; col < 5; col++) {
+            ctx.fillStyle = (r === 4 && col === 4) ? '#3c5b4f' : '#eef4f1';
+            drawRoundedRect(ctx, 224 + col * 23.5, 182 + r * 26, 19, 18, 4);
+            ctx.fill();
+          }
+        }
+      } else if (key === 'item-7') {
+        // Architect LED Desk Lamp with USB Charging
+        drawStudioBackdrop(ctx, w, h, '#2c2019', '#4a3527', '#865b3c', '#4f331e', 280, 707);
+        // Warm illuminated cone
+        const cone = ctx.createRadialGradient(310, 145, 10, 310, 265, 210);
+        cone.addColorStop(0, 'rgba(255, 222, 156, 0.72)');
+        cone.addColorStop(0.5, 'rgba(255, 205, 125, 0.25)');
+        cone.addColorStop(1, 'rgba(255, 205, 125, 0)');
+        ctx.fillStyle = cone;
+        ctx.beginPath();
+        ctx.moveTo(275, 130);
+        ctx.lineTo(480, 380);
+        ctx.lineTo(150, 380);
+        ctx.closePath();
+        ctx.fill();
+
+        // Weighted base & USB port
+        drawContactShadow(ctx, 188, 344, 72, 16, 0.45);
+        ctx.fillStyle = '#3b2c22';
+        drawRoundedRect(ctx, 128, 318, 120, 26, 8);
+        ctx.fill();
+        ctx.fillStyle = '#c49658';
+        ctx.fillRect(210, 326, 16, 8);
+        // Articulated arms
+        ctx.strokeStyle = '#3c2e25';
+        ctx.lineWidth = 11;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(175, 320);
+        ctx.lineTo(148, 188);
+        ctx.lineTo(290, 122);
+        ctx.stroke();
+        // Brass joints & lamp head
+        ctx.fillStyle = '#c79a5b';
+        ctx.beginPath(); ctx.arc(148, 188, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#2d221b';
+        drawRoundedRect(ctx, 274, 112, 92, 22, 10);
+        ctx.fill();
+      } else if (key === 'item-8') {
+        // Organic Chemistry + Molecular Model Kit
+        drawStudioBackdrop(ctx, w, h, '#eee2d3', '#d9c8b3', '#966c49', '#614128', 260, 808);
+        drawBook3D(ctx, 82, 148, 220, 188, '#4f2c22', '#7a4536', '#381e17', 'ORG CHEM', '#e2c598');
+        // Open kit & 3D molecular ball-and-stick structure
+        drawContactShadow(ctx, 385, 328, 105, 22, 0.36);
+        ctx.fillStyle = '#f6f2eb';
+        drawRoundedRect(ctx, 310, 210, 175, 122, 10);
+        ctx.fill();
+        ctx.strokeStyle = '#c7b8a8';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        // 3D Molecule assembled beside book
+        const atoms = [[348, 185, 15, '#2b2623'], [392, 158, 15, '#2b2623'], [438, 185, 16, '#b83c2b'], [392, 115, 11, '#f4f0ea'], [316, 162, 11, '#f4f0ea']];
+        ctx.strokeStyle = '#8b837b';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(348, 185); ctx.lineTo(392, 158); ctx.lineTo(438, 185);
+        ctx.moveTo(392, 158); ctx.lineTo(392, 115);
+        ctx.moveTo(348, 185); ctx.lineTo(316, 162);
+        ctx.stroke();
+        atoms.forEach(([ax, ay, ar, acol]) => {
+          const ag = ctx.createRadialGradient(ax - ar * 0.3, ay - ar * 0.3, 2, ax, ay, ar);
+          ag.addColorStop(0, '#ffffff');
+          ag.addColorStop(0.35, acol);
+          ag.addColorStop(1, '#1c1512');
+          ctx.fillStyle = ag;
+          ctx.beginPath(); ctx.arc(ax, ay, ar, 0, Math.PI * 2); ctx.fill();
+        });
+      } else if (key === 'item-9') {
+        // Logitech MX Keys Mini Wireless Keyboard
+        drawStudioBackdrop(ctx, w, h, '#e9ddd0', '#d2c0ac', '#8e6544', '#593b24', 240, 909);
+        // Dark wool felt desk mat
+        ctx.fillStyle = '#47403b';
+        drawRoundedRect(ctx, 70, 188, 420, 185, 12);
+        ctx.fill();
+        // Aluminum body
+        drawContactShadow(ctx, 280, 326, 180, 20, 0.42);
+        const kg = ctx.createLinearGradient(110, 205, 450, 320);
+        kg.addColorStop(0, '#dbd8d4');
+        kg.addColorStop(1, '#b6b1ab');
+        ctx.fillStyle = kg;
+        drawRoundedRect(ctx, 110, 206, 340, 118, 10);
+        ctx.fill();
+        // Concave keycaps
+        for (let r = 0; r < 5; r++) {
+          for (let col = 0; col < 13; col++) {
+            const kw = (r === 4 && col >= 4 && col <= 7) ? 92 : 21;
+            if (r === 4 && col > 4 && col <= 7) continue;
+            ctx.fillStyle = '#312d2b';
+            drawRoundedRect(ctx, 122 + col * 24.5, 222 + r * 19, kw, 15, 3);
+            ctx.fill();
+            // Subtle warm backlight edge
+            ctx.fillStyle = 'rgba(255, 232, 195, 0.2)';
+            ctx.fillRect(124 + col * 24.5, 223 + r * 19, kw - 4, 2);
+          }
+        }
+      } else if (key === 'item-10') {
+        // Ceramic Pour-Over Kettle & Thermal Mug Set
+        drawStudioBackdrop(ctx, w, h, '#f2e8dc', '#ded0be', '#9f724d', '#69452a', 278, 1010);
+        drawContactShadow(ctx, 222, 336, 95, 20, 0.35);
+        // Gooseneck spout
+        ctx.strokeStyle = '#dfd5c8';
+        ctx.lineWidth = 10;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(270, 280);
+        ctx.bezierCurveTo(328, 278, 310, 175, 345, 165);
+        ctx.stroke();
+        // Kettle handle
+        ctx.strokeStyle = '#6f482b';
+        ctx.lineWidth = 12;
+        ctx.beginPath();
+        ctx.arc(155, 240, 40, Math.PI * 0.55, Math.PI * 1.45);
+        ctx.stroke();
+        // Matte ceramic kettle body
+        const kg = ctx.createLinearGradient(155, 170, 285, 330);
+        kg.addColorStop(0, '#f4ece1');
+        kg.addColorStop(0.6, '#dfd3c3');
+        kg.addColorStop(1, '#bba996');
+        ctx.fillStyle = kg;
+        ctx.beginPath();
+        ctx.moveTo(175, 175);
+        ctx.lineTo(265, 175);
+        ctx.lineTo(286, 332);
+        ctx.lineTo(154, 332);
+        ctx.closePath();
+        ctx.fill();
+        // Lid & wooden knob
+        ctx.fillStyle = '#70492c';
+        ctx.beginPath(); ctx.arc(220, 164, 11, 0, Math.PI * 2); ctx.fill();
+        // Matching thermal mug
+        drawCeramicMug(ctx, 358, 232, 82, 92, '#e6dacb', true);
+      } else if (key === 'item-11') {
+        // Ergonomic Mesh Dorm Study Chair
+        drawStudioBackdrop(ctx, w, h, '#f0e5d7', '#d8c8b4', '#b88f6a', '#85603f', 310, 1111);
+        drawContactShadow(ctx, 280, 382, 115, 20, 0.36);
+        // 5-star caster base
+        ctx.strokeStyle = '#58524e';
+        ctx.lineWidth = 9;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(280, 332); ctx.lineTo(195, 376);
+        ctx.moveTo(280, 332); ctx.lineTo(365, 376);
+        ctx.moveTo(280, 332); ctx.lineTo(280, 382);
+        ctx.stroke();
+        // Pneumatic stem
+        ctx.fillStyle = '#2d2926';
+        ctx.fillRect(272, 265, 16, 72);
+        // Padded seat
+        ctx.fillStyle = '#38322e';
+        drawRoundedRect(ctx, 198, 235, 164, 32, 12);
+        ctx.fill();
+        // Mesh ergonomic backrest
+        ctx.strokeStyle = '#282320';
+        ctx.lineWidth = 12;
+        drawRoundedRect(ctx, 210, 82, 140, 152, 28);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(55, 50, 48, 0.72)';
+        ctx.fill();
+        // Armrests
+        ctx.strokeStyle = '#3c3633';
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.moveTo(205, 250); ctx.lineTo(182, 196); ctx.lineTo(212, 196);
+        ctx.moveTo(355, 250); ctx.lineTo(378, 196); ctx.lineTo(348, 196);
+        ctx.stroke();
+      } else if (key === 'item-12') {
+        // Waterproof Campus Rain Shell Jacket (L)
+        drawStudioBackdrop(ctx, w, h, '#efe5d8', '#ddd0bf', '#a37b58', '#6f4d32', 355, 1212);
+        // Wooden hanger hook
+        ctx.strokeStyle = '#75685d';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(280, 44, 14, Math.PI, Math.PI * 2.2);
+        ctx.stroke();
+        ctx.fillStyle = '#7a4c2d';
+        ctx.beginPath();
+        ctx.moveTo(280, 58); ctx.lineTo(180, 96); ctx.lineTo(380, 96); ctx.closePath();
+        ctx.fill();
+        // Cobalt waterproof shell
+        drawContactShadow(ctx, 280, 365, 128, 18, 0.28);
+        const jg = ctx.createLinearGradient(170, 90, 390, 355);
+        jg.addColorStop(0, '#2e5d99');
+        jg.addColorStop(0.55, '#1f4478');
+        jg.addColorStop(1, '#142d52');
+        ctx.fillStyle = jg;
+        ctx.beginPath();
+        ctx.moveTo(225, 86);
+        ctx.lineTo(335, 86);
+        ctx.lineTo(410, 290);
+        ctx.lineTo(368, 302);
+        ctx.lineTo(352, 200);
+        ctx.lineTo(354, 345);
+        ctx.lineTo(206, 345);
+        ctx.lineTo(208, 200);
+        ctx.lineTo(192, 302);
+        ctx.lineTo(150, 290);
+        ctx.closePath();
+        ctx.fill();
+        // Hood & sealed center seam
+        ctx.fillStyle = '#183763';
+        drawRoundedRect(ctx, 232, 54, 96, 48, 22);
+        ctx.fill();
+        ctx.strokeStyle = '#112545';
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(280, 98); ctx.lineTo(280, 345); ctx.stroke();
+      } else if (key === 'item-13') {
+        // Intro to Microeconomics Reader + Study Guide
+        drawStudioBackdrop(ctx, w, h, '#f0e5d7', '#d9cab6', '#9b704c', '#66452a', 262, 1313);
+        drawBook3D(ctx, 118, 126, 235, 198, '#7d4d2a', '#a86a3d', '#5c361c', 'MICROECON', '#f2dfc2');
+        // Spiral notebook with sticky tabs
+        ctx.fillStyle = '#f8f2e8';
+        drawRoundedRect(ctx, 205, 175, 195, 152, 6);
+        ctx.fill();
+        ['#d99b38', '#4f7a5e', '#b84f3c'].forEach((tc, idx) => {
+          ctx.fillStyle = tc;
+          ctx.fillRect(396, 198 + idx * 32, 18, 20);
+        });
+        drawCeramicMug(ctx, 415, 255, 76, 82, '#e2d4c2', true);
+      } else if (key === 'item-14' || key === 'cat-free') {
+        // Acrylic Desk Organizers + Stationery Bundle
+        drawStudioBackdrop(ctx, w, h, '#f3eadf', '#dfd1bf', '#ab815b', '#735033', 282, 1414);
+        drawContactShadow(ctx, 280, 344, 152, 22, 0.32);
+        // Pens & highlighters inside refractive acrylic caddy
+        const pens = [[210, 122, '#3d6b52'], [232, 110, '#c27f38'], [254, 128, '#9e4736'], [278, 116, '#4b6b88'], [302, 130, '#6b4d38']];
+        pens.forEach(([px, py, pcol]) => {
+          ctx.fillStyle = pcol;
+          drawRoundedRect(ctx, px, py, 14, 175, 4);
+          ctx.fill();
+        });
+        // Translucent acrylic tray
+        ctx.fillStyle = 'rgba(248, 245, 240, 0.52)';
+        drawRoundedRect(ctx, 178, 195, 204, 138, 12);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        // Sticky note pad
+        ctx.fillStyle = '#f0d8a8';
+        drawRoundedRect(ctx, 315, 245, 52, 52, 4);
+        ctx.fill();
+      } else if (key === 'cat-textbooks') {
+        drawStudioBackdrop(ctx, w, h, '#efe2d2', '#d7c3ab', '#9c6e49', '#644228', 255, 1501);
+        drawBook3D(ctx, 110, 138, 250, 188, '#284539', '#3d6654', '#1c3128', 'CALCULUS', '#d8b47c');
+        drawBook3D(ctx, 145, 98, 230, 165, '#6e3622', '#944f35', '#522616', 'CHEM & ECON', '#e7cfa6');
+        drawCeramicMug(ctx, 405, 245, 76, 82, '#e6dacb', true);
+      } else if (key === 'cat-dorm') {
+        drawStudioBackdrop(ctx, w, h, '#f2e8dc', '#ded0be', '#9f724d', '#69452a', 278, 1502);
+        drawCeramicMug(ctx, 140, 220, 88, 96, '#e6dacb', true);
+        drawContactShadow(ctx, 340, 345, 84, 18, 0.34);
+        ctx.fillStyle = '#d49d76';
+        drawRoundedRect(ctx, 285, 210, 110, 118, 14);
+        ctx.fill();
+        drawMonsteraLeaf(ctx, 315, 148, 0.82, -0.35, true);
+        drawMonsteraLeaf(ctx, 365, 138, 0.88, 0.38, false);
+      } else if (key === 'cat-electronics') {
+        drawStudioBackdrop(ctx, w, h, '#eadccb', '#cbb59c', '#734d32', '#472c1a', 260, 1503);
+        ctx.fillStyle = '#47403b';
+        drawRoundedRect(ctx, 85, 200, 390, 155, 12);
+        ctx.fill();
+        ctx.fillStyle = '#c9c4be';
+        drawRoundedRect(ctx, 115, 232, 230, 88, 8);
+        ctx.fill();
+        ctx.strokeStyle = '#25201e';
+        ctx.lineWidth = 18;
+        ctx.beginPath(); ctx.arc(395, 230, 62, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+        ctx.fillStyle = '#2b2421';
+        ctx.beginPath(); ctx.ellipse(335, 275, 22, 30, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(455, 275, 22, 30, 0, 0, Math.PI * 2); ctx.fill();
+      } else if (key === 'cat-clothing') {
+        drawStudioBackdrop(ctx, w, h, '#f1e6d8', '#dbccb8', '#aa8460', '#735337', 275, 1504);
+        drawContactShadow(ctx, 280, 342, 165, 28, 0.34);
+        ctx.fillStyle = '#cbbba8';
+        drawRoundedRect(ctx, 110, 145, 230, 180, 18); ctx.fill();
+        ctx.fillStyle = '#234c82';
+        drawRoundedRect(ctx, 235, 120, 220, 190, 18); ctx.fill();
+      } else if (key === 'feat-meetups') {
+        // Well-lit brick quad archway & warm bench coffee meetup
+        drawStudioBackdrop(ctx, w, h, '#d7baa0', '#a97e5d', '#865b3d', '#543520', 280, 1601);
+        ctx.fillStyle = 'rgba(138, 66, 42, 0.45)';
+        ctx.fillRect(40, 40, 175, 240);
+        ctx.fillRect(345, 40, 175, 240);
+        drawBook3D(ctx, 130, 210, 175, 125, '#2b4738', '#426b55', '#20362a', 'SWAP HUB', '#d8b47c');
+        drawCeramicMug(ctx, 355, 225, 82, 90, '#eee2d4', true);
+      } else if (key === 'feat-circular') {
+        // Canvas tote with books & plant
+        drawStudioBackdrop(ctx, w, h, '#e8dbc9', '#cab79f', '#9c7350', '#634329', 285, 1602);
+        drawContactShadow(ctx, 280, 355, 135, 22, 0.36);
+        ctx.strokeStyle = '#6f4b30';
+        ctx.lineWidth = 10;
+        ctx.beginPath(); ctx.arc(280, 155, 58, Math.PI, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#e5d8c5';
+        drawRoundedRect(ctx, 170, 155, 220, 192, 16); ctx.fill();
+        drawMonsteraLeaf(ctx, 325, 118, 0.72, 0.35, true);
+        drawBook3D(ctx, 185, 92, 125, 90, '#6e3622', '#944f35', '#522616', 'ECO', '#e7cfa6');
+      } else if (key === 'feat-verified') {
+        // Student lounge table with notebook, espresso & ID lanyard
+        drawStudioBackdrop(ctx, w, h, '#eee1d1', '#d4c1aa', '#8f6340', '#583921', 260, 1603);
+        ctx.fillStyle = '#faf4eb';
+        drawRoundedRect(ctx, 115, 175, 230, 165, 10); ctx.fill();
+        ctx.fillStyle = '#3b5e4c';
+        drawRoundedRect(ctx, 360, 215, 110, 70, 8); ctx.fill();
+        ctx.fillStyle = '#f2eadf';
+        ctx.fillRect(374, 232, 34, 34);
+        drawCeramicMug(ctx, 240, 180, 74, 80, '#e6dacb', true);
+      } else if (key === 'brand-seal') {
+        drawStudioBackdrop(ctx, w, h, '#e6d3be', '#c6a586', '#7b4f30', '#4d2d18', 250, 1701);
+        drawCeramicMug(ctx, 195, 125, 170, 185, '#f2e7d9', true);
+      }
+
+      applyFilmGrain(ctx, w, h, 0.03, 19);
+      PHOTO_CACHE[key] = c.toDataURL('image/jpeg', 0.91);
+      return PHOTO_CACHE[key];
+    }
+
+    function renderSellerAvatar(initials, config) {
+      const cacheKey = 'avatar-' + initials;
+      if (PHOTO_CACHE[cacheKey]) return PHOTO_CACHE[cacheKey];
+
+      const size = 180;
+      const c = document.createElement('canvas');
+      c.width = size; c.height = size;
+      const ctx = c.getContext('2d');
+
+      // Warm blurred campus portrait bokeh
+      const bg = ctx.createLinearGradient(0, 0, size, size);
+      bg.addColorStop(0, config.bgTop);
+      bg.addColorStop(1, config.bgBot);
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, size, size);
+
+      const bokeh = ctx.createRadialGradient(36, 36, 4, 36, 36, 65);
+      bokeh.addColorStop(0, 'rgba(255, 245, 224, 0.35)');
+      bokeh.addColorStop(1, 'rgba(255, 245, 224, 0)');
+      ctx.fillStyle = bokeh;
+      ctx.fillRect(0, 0, size, size);
+
+      // Shoulders & sweater/jacket
+      ctx.fillStyle = config.shirt;
+      ctx.beginPath();
+      ctx.ellipse(90, 176, 66, 44, 0, Math.PI, Math.PI * 2);
+      ctx.fill();
+
+      // Collar detail
+      ctx.fillStyle = 'rgba(255, 248, 240, 0.35)';
+      ctx.beginPath();
+      ctx.arc(90, 140, 22, 0, Math.PI);
+      ctx.fill();
+
+      // Neck
+      ctx.fillStyle = config.skinDark;
+      ctx.fillRect(77, 108, 26, 34);
+
+      // Back hair (if longer hair)
+      if (config.hairStyle === 'long' || config.hairStyle === 'waves') {
+        ctx.fillStyle = config.hair;
+        drawRoundedRect(ctx, 48, 42, 84, 92, 34);
+        ctx.fill();
+      }
+
+      // Face with soft studio rim shading
+      const fg = ctx.createRadialGradient(82, 74, 8, 90, 82, 42);
+      fg.addColorStop(0, config.skinLight);
+      fg.addColorStop(0.75, config.skin);
+      fg.addColorStop(1, config.skinDark);
+      ctx.fillStyle = fg;
+      ctx.beginPath();
+      ctx.ellipse(90, 84, 33, 40, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Subtle warm cheeks
+      ctx.fillStyle = 'rgba(204, 112, 92, 0.16)';
+      ctx.beginPath(); ctx.arc(71, 91, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(109, 91, 8, 0, Math.PI * 2); ctx.fill();
+
+      // Eyes & warm smile
+      ctx.fillStyle = '#241913';
+      ctx.beginPath(); ctx.arc(77, 81, 2.8, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(103, 81, 2.8, 0, Math.PI * 2); ctx.fill();
+
+      ctx.strokeStyle = '#6c3b2c';
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(90, 95, 9, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+
+      // Optional glasses
+      if (config.glasses) {
+        ctx.strokeStyle = '#3b291e';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(77, 81, 9, 0, Math.PI * 2);
+        ctx.arc(103, 81, 9, 0, Math.PI * 2);
+        ctx.moveTo(86, 81); ctx.lineTo(94, 81);
+        ctx.stroke();
+      }
+
+      // Top hair
+      ctx.fillStyle = config.hair;
+      ctx.beginPath();
+      ctx.arc(90, 68, 36, Math.PI * 0.92, Math.PI * 2.08);
+      if (config.hairStyle === 'curly') {
+        ctx.arc(64, 58, 16, 0, Math.PI * 2);
+        ctx.arc(116, 58, 16, 0, Math.PI * 2);
+        ctx.arc(90, 44, 18, 0, Math.PI * 2);
+      } else if (config.hairStyle === 'bun') {
+        ctx.arc(90, 34, 14, 0, Math.PI * 2);
+      }
+      ctx.fill();
+
+      applyFilmGrain(ctx, size, size, 0.025, 31);
+      PHOTO_CACHE[cacheKey] = c.toDataURL('image/jpeg', 0.9);
+      return PHOTO_CACHE[cacheKey];
+    }
+
+    // =========================================================================
+    // 2. MARKETPLACE DATA (Grounded in SwapCampus Source Context)
+    // =========================================================================
+    const SELLERS = {
+      ML: { name: `Maya Lin`, major: `Environmental Studies ’26`, swaps: 11, bgTop: `#d4bda3`, bgBot: `#9a7757`, skinLight: `#f6d4b8`, skin: `#e6ba98`, skinDark: `#c99874`, hair: `#1f1714`, hairStyle: `long`, shirt: `#6f442a`, glasses: false },
+      LC: { name: `Liam Carter`, major: `Applied Math ’27`, swaps: 9, bgTop: `#d9c5ae`, bgBot: `#a68566`, skinLight: `#fae0cb`, skin: `#ecc4a5`, skinDark: `#ce9f7d`, hair: `#543927`, hairStyle: `short`, shirt: `#3b5e4c`, glasses: true },
+      CA: { name: `Chloe Alvarez`, major: `Architecture ’26`, swaps: 14, bgTop: `#cbb499`, bgBot: `#937253`, skinLight: `#eab996`, skin: `#d69d76`, skinDark: `#b37a54`, hair: `#211815`, hairStyle: `waves`, shirt: `#8c5a32`, glasses: false },
+      DB: { name: `Devon Brooks`, major: `Computer Science ’26`, swaps: 16, bgTop: `#c8b39b`, bgBot: `#8e6e52`, skinLight: `#a67452`, skin: `#87583a`, skinDark: `#663f27`, hair: `#1b1411`, hairStyle: `curly`, shirt: `#463932`, glasses: false },
+      JM: { name: `Jordan Morales`, major: `Media Arts ’27`, swaps: 7, bgTop: `#dfcbb3`, bgBot: `#ad8968`, skinLight: `#ecc29e`, skin: `#d6a37b`, skinDark: `#b58059`, hair: `#2b1e18`, hairStyle: `short`, shirt: `#6e442c`, glasses: false },
+      EG: { name: `Elena Gomez`, major: `Botany & Ecology ’25`, swaps: 19, bgTop: `#ced5c5`, bgBot: `#8fa086`, skinLight: `#f0c8a8`, skin: `#dcab87`, skinDark: `#ba8764`, hair: `#291c16`, hairStyle: `bun`, shirt: `#4b6b54`, glasses: false },
+      SP: { name: `Sofia Patel`, major: `Biomedical Eng. ’27`, swaps: 8, bgTop: `#d8c2aa`, bgBot: `#9f7d5d`, skinLight: `#d49e76`, skin: `#bc845b`, skinDark: `#96623e`, hair: `#1b1412`, hairStyle: `long`, shirt: `#7d4a2d`, glasses: true },
+      EP: { name: `Ethan Park`, major: `Industrial Design ’26`, swaps: 12, bgTop: `#d5c3ad`, bgBot: `#9b7c5e`, skinLight: `#f5d5b9`, skin: `#e4bb99`, skinDark: `#c59976`, hair: `#1f1815`, hairStyle: `short`, shirt: `#3d4e5a`, glasses: true },
+      PN: { name: `Priya Nair`, major: `Chemistry ’26`, swaps: 10, bgTop: `#dfc9b0`, bgBot: `#a58161`, skinLight: `#cf976f`, skin: `#b57c55`, skinDark: `#8f5b39`, hair: `#181210`, hairStyle: `waves`, shirt: `#3b5e4c`, glasses: false },
+      TW: { name: `Tessa Wu`, major: `Electrical Eng. ’25`, swaps: 15, bgTop: `#d1beaa`, bgBot: `#967658`, skinLight: `#f7d7bc`, skin: `#e8bd9b`, skinDark: `#ca9b77`, hair: `#1c1614`, hairStyle: `bun`, shirt: `#523e32`, glasses: true },
+      HK: { name: `Hannah Kim`, major: `Literature ’25`, swaps: 21, bgTop: `#e0ceb8`, bgBot: `#ad8d6d`, skinLight: `#fae0c8`, skin: `#ecc4a4`, skinDark: `#cca07e`, hair: `#241b17`, hairStyle: `long`, shirt: `#7a5036`, glasses: false },
+      MR: { name: `Marcus Reid`, major: `Economics ’26`, swaps: 6, bgTop: `#cbb8a4`, bgBot: `#8e6f54`, skinLight: `#986646`, skin: `#7b4e32`, skinDark: `#5c3721`, hair: `#18120f`, hairStyle: `short`, shirt: `#4d5c4e`, glasses: false },
+      AT: { name: `Ava Thompson`, major: `Geography ’27`, swaps: 8, bgTop: `#d3c6b6`, bgBot: `#968371`, skinLight: `#fae1cc`, skin: `#ebc6a8`, skinDark: `#cca281`, hair: `#6b4428`, hairStyle: `waves`, shirt: `#2c4f7c`, glasses: false },
+      NB: { name: `Noah Bennett`, major: `Economics ’27`, swaps: 5, bgTop: `#dcc9b3`, bgBot: `#a58667`, skinLight: `#f5d5bb`, skin: `#e4b997`, skinDark: `#c49573`, hair: `#4a3222`, hairStyle: `short`, shirt: `#6f442a`, glasses: true },
+      SS: { name: `Samir Shah`, major: `Civic Design ’25`, swaps: 13, bgTop: `#d6c1aa`, bgBot: `#9d7b5b`, skinLight: `#d9a47c`, skin: `#c08860`, skinDark: `#9a6642`, hair: `#1a1310`, hairStyle: `short`, shirt: `#574133`, glasses: false }
+    };
+
+    const BASE_LISTINGS = [
+      {
+        id: `item-1`,
+        title: `Calculus: Early Transcendentals (9th Ed.)`,
+        category: `Textbooks`,
+        condition: `Like New`,
+        mode: `Swap / Trade`,
+        modeBadge: `Swap OK`,
+        price: 32,
+        retailPrice: 180,
+        note: `Swap note: Linear Algebra textbook or ergonomic mouse. Clean pages with zero highlighting.`,
+        zone: `Main Quad & Library`,
+        landmark: `Main Library West Lobby`,
+        sellerCode: `LC`,
+        savedCount: 14,
+        photoKey: `item-1`,
+        createdOrder: 14
+      },
+      {
+        id: `item-2`,
+        title: `3.2 cu. ft. Compact Dorm Mini-Fridge`,
+        category: `Dorm Essentials`,
+        condition: `Like New`,
+        mode: `For Sale`,
+        modeBadge: `For Sale`,
+        price: 65,
+        retailPrice: 195,
+        note: `Quiet compressor with separate freezer compartment. Deep-cleaned and ready for move-in. Happy to help carry to your car.`,
+        zone: `North Dorms`,
+        landmark: `North Dorm Commons`,
+        sellerCode: `CA`,
+        savedCount: 21,
+        photoKey: `item-2`,
+        createdOrder: 13
+      },
+      {
+        id: `item-3`,
+        title: `Sony WH-1000XM4 Noise-Canceling Headphones`,
+        category: `Electronics`,
+        condition: `Like New`,
+        mode: `For Sale`,
+        modeBadge: `For Sale`,
+        price: 135,
+        retailPrice: 349,
+        note: `Lifesaver for midterms in noisy study halls. Comes with original hard travel case, USB-C cable, and fresh earpads.`,
+        zone: `Main Quad & Library`,
+        landmark: `Main Library Reading Atrium`,
+        sellerCode: `DB`,
+        savedCount: 29,
+        photoKey: `item-3`,
+        createdOrder: 12
+      },
+      {
+        id: `item-4`,
+        title: `Vintage Campus Crewneck Sweatshirt (Size M)`,
+        category: `Clothing`,
+        condition: `Gently Used`,
+        mode: `Swap / Trade`,
+        modeBadge: `Swap OK`,
+        price: 22,
+        retailPrice: 68,
+        note: `Swap note: Canvas tote bag or Size M flannel. Soft heavyweight cotton fleece.`,
+        zone: `Student Union`,
+        landmark: `Student Union Espresso Counter`,
+        sellerCode: `JM`,
+        savedCount: 11,
+        photoKey: `item-4`,
+        createdOrder: 11
+      },
+      {
+        id: `item-5`,
+        title: `Potted Monstera Cutting + Bamboo Stand`,
+        category: `Free Swaps`,
+        condition: `Brand New`,
+        mode: `Free Swaps`,
+        modeBadge: `Free Swap`,
+        price: 0,
+        retailPrice: 42,
+        note: `Swap note: Free to a good dorm window, or swap a succulent. Well-rooted in organic potting mix.`,
+        zone: `North Dorms`,
+        landmark: `North Dorm Greenhouse Patio`,
+        sellerCode: `EG`,
+        savedCount: 34,
+        photoKey: `item-5`,
+        createdOrder: 10
+      },
+      {
+        id: `item-6`,
+        title: `TI-84 Plus CE Graphing Calculator (Mint)`,
+        category: `Electronics`,
+        condition: `Like New`,
+        mode: `Swap / Trade`,
+        modeBadge: `Swap OK`,
+        price: 55,
+        retailPrice: 145,
+        note: `Swap note: Bluetooth speaker or portable SSD. Includes slide cover and charging cable.`,
+        zone: `Engineering & Science`,
+        landmark: `Engineering Hall Courtyard`,
+        sellerCode: `SP`,
+        savedCount: 18,
+        photoKey: `item-6`,
+        createdOrder: 9
+      },
+      {
+        id: `item-7`,
+        title: `Architect LED Desk Lamp with USB Charging`,
+        category: `Dorm Essentials`,
+        condition: `Brand New`,
+        mode: `Swap / Trade`,
+        modeBadge: `Swap OK`,
+        price: 18,
+        retailPrice: 54,
+        note: `Swap note: French press or desk monitor riser. Stepless warm-to-daylight dimmer.`,
+        zone: `South Apartments`,
+        landmark: `South Apartments Mailroom Lounge`,
+        sellerCode: `EP`,
+        savedCount: 15,
+        photoKey: `item-7`,
+        createdOrder: 8
+      },
+      {
+        id: `item-8`,
+        title: `Organic Chemistry + Molecular Model Kit`,
+        category: `Textbooks`,
+        condition: `Gently Used`,
+        mode: `Swap / Trade`,
+        modeBadge: `Swap OK`,
+        price: 26,
+        retailPrice: 138,
+        note: `Swap note: Lab coat (Size S/M) or desk fan. All atoms and bonds accounted for.`,
+        zone: `Engineering & Science`,
+        landmark: `Chemistry Annex Lobby`,
+        sellerCode: `PN`,
+        savedCount: 12,
+        photoKey: `item-8`,
+        createdOrder: 7
+      },
+      {
+        id: `item-9`,
+        title: `Logitech MX Keys Mini Wireless Keyboard`,
+        category: `Electronics`,
+        condition: `Brand New`,
+        mode: `Swap / Trade`,
+        modeBadge: `Trade Only`,
+        price: 0,
+        retailPrice: 99,
+        note: `Swap note: iPad aluminum stand, USB-C hub, or mechanical numpad.`,
+        zone: `Engineering & Science`,
+        landmark: `Engineering & Science Commons`,
+        sellerCode: `TW`,
+        savedCount: 24,
+        photoKey: `item-9`,
+        createdOrder: 6
+      },
+      {
+        id: `item-10`,
+        title: `Ceramic Pour-Over Kettle & Thermal Mug Set`,
+        category: `Free Swaps`,
+        condition: `Like New`,
+        mode: `Free Swaps`,
+        modeBadge: `Free Swap`,
+        price: 0,
+        retailPrice: 65,
+        note: `Swap note: Graduating senior pass-along — free to any student!`,
+        zone: `North Dorms`,
+        landmark: `North Dorm Commons`,
+        sellerCode: `HK`,
+        savedCount: 38,
+        photoKey: `item-10`,
+        createdOrder: 5
+      },
+      {
+        id: `item-11`,
+        title: `Ergonomic Mesh Dorm Study Chair`,
+        category: `Dorm Essentials`,
+        condition: `Gently Used`,
+        mode: `For Sale`,
+        modeBadge: `For Sale`,
+        price: 45,
+        retailPrice: 165,
+        note: `Breathable mesh back with adjustable lumbar support and smooth-rolling casters. Fits standard dorm desks cleanly.`,
+        zone: `South Apartments`,
+        landmark: `South Apartments Courtyard`,
+        sellerCode: `MR`,
+        savedCount: 16,
+        photoKey: `item-11`,
+        createdOrder: 4
+      },
+      {
+        id: `item-12`,
+        title: `Waterproof Campus Rain Shell Jacket (L)`,
+        category: `Clothing`,
+        condition: `Like New`,
+        mode: `For Sale`,
+        modeBadge: `For Sale`,
+        price: 30,
+        retailPrice: 115,
+        note: `Packable cobalt-blue shell with sealed seams and helmet-friendly hood. Great for rainy walks across the quad.`,
+        zone: `Main Quad & Library`,
+        landmark: `Main Quad Clocktower Steps`,
+        sellerCode: `AT`,
+        savedCount: 9,
+        photoKey: `item-12`,
+        createdOrder: 3
+      },
+      {
+        id: `item-13`,
+        title: `Intro to Microeconomics Reader + Study Guide`,
+        category: `Free Swaps`,
+        condition: `Gently Used`,
+        mode: `Free Swaps`,
+        modeBadge: `Free Swap`,
+        price: 0,
+        retailPrice: 48,
+        note: `Swap note: Any sci-fi paperback or free pickup. Clean chapter summaries inside.`,
+        zone: `Student Union`,
+        landmark: `Student Union Atrium`,
+        sellerCode: `NB`,
+        savedCount: 13,
+        photoKey: `item-13`,
+        createdOrder: 2
+      },
+      {
+        id: `item-14`,
+        title: `Acrylic Desk Organizers + Stationery Bundle`,
+        category: `Free Swaps`,
+        condition: `Free Swap`,
+        mode: `Free Swaps`,
+        modeBadge: `Free Swap`,
+        price: 0,
+        retailPrice: 34,
+        note: `Swap note: Free move-out bundle including highlighters, grid pads, and clear caddy.`,
+        zone: `Student Union`,
+        landmark: `Student Union Atrium`,
+        sellerCode: `SS`,
+        savedCount: 19,
+        photoKey: `item-14`,
+        createdOrder: 1
+      }
+    ];
+
+    // =========================================================================
+    // 3. APPLICATION STATE & SHIM PERSISTENCE
+    // =========================================================================
+    const appState = {
+      category: `All`,
+      mode: `All`,
+      zone: `All`,
+      sort: `newest`,
+      search: ``,
+      savedOnly: false,
+      savedIds: [],
+      requests: [],
+      userListings: [],
+      activeDetailId: null,
+      selectedPhotoPreset: `preset-book`
+    };
+
+    function getAllListings() {
+      return [...appState.userListings, ...BASE_LISTINGS];
+    }
+
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState({
+            savedIds: appState.savedIds,
+            requests: appState.requests,
+            userListings: appState.userListings,
+            category: appState.category,
+            mode: appState.mode,
+            zone: appState.zone,
+            sort: appState.sort
+          });
+        } catch (err) {
+          // Graceful fallback if host rejects state
+        }
+      }
+    }
+
+    // =========================================================================
+    // 4. FILTERING, KPI UPDATES & RENDERING
+    // =========================================================================
+    function updateKPIsAndCounts() {
+      const all = getAllListings();
+      const activeCount = all.length;
+      const swapFriendly = all.filter(it => it.mode === `Swap / Trade` || it.mode === `Free Swaps`).length;
+      const savingsTotal = all.reduce((sum, it) => sum + Math.max(0, (it.retailPrice || 0) - (it.price || 0)), 0);
+
+      const kpiActive = document.getElementById(`kpi-active-count`);
+      const kpiSwap = document.getElementById(`kpi-swap-count`);
+      const kpiSavings = document.getElementById(`kpi-savings-total`);
+      if (kpiActive) kpiActive.textContent = String(activeCount);
+      if (kpiSwap) kpiSwap.textContent = String(swapFriendly);
+      if (kpiSavings) kpiSavings.textContent = `$` + savingsTotal.toLocaleString(`en-US`);
+
+      const countAllEl = document.getElementById(`count-all`);
+      if (countAllEl) countAllEl.textContent = String(activeCount);
+
+      const categories = [`Textbooks`, `Dorm Essentials`, `Electronics`, `Clothing`, `Free Swaps`];
+      categories.forEach(cat => {
+        const el = document.getElementById(`count-` + cat);
+        if (el) {
+          el.textContent = String(all.filter(it => it.category === cat).length);
+        }
+      });
+
+      const savedCount = appState.savedIds.length;
+      const reqCount = appState.requests.length;
+      const hubText = document.getElementById(`hub-summary-text`);
+      const savedBtnCount = document.getElementById(`saved-btn-count`);
+      if (hubText) hubText.textContent = `${savedCount} saved · ${reqCount} requests`;
+      if (savedBtnCount) savedBtnCount.textContent = String(savedCount);
+    }
+
+    function getFilteredListings() {
+      const q = appState.search.trim().toLowerCase();
+      let list = getAllListings().filter(it => {
+        if (appState.category !== `All` && it.category !== appState.category) return false;
+        if (appState.mode !== `All` && it.mode !== appState.mode) return false;
+        if (appState.zone !== `All` && it.zone !== appState.zone) return false;
+        if (appState.savedOnly && !appState.savedIds.includes(it.id)) return false;
+        if (q) {
+          const seller = SELLERS[it.sellerCode] || SELLERS.ML;
+          const haystack = `${it.title} ${it.note} ${it.category} ${it.zone} ${it.landmark} ${seller.name}`.toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (appState.sort === `price-asc`) {
+        list.sort((a, b) => a.price - b.price || b.createdOrder - a.createdOrder);
+      } else if (appState.sort === `price-desc`) {
+        list.sort((a, b) => b.price - a.price || b.createdOrder - a.createdOrder);
+      } else if (appState.sort === `most-saved`) {
+        list.sort((a, b) => {
+          const sa = a.savedCount + (appState.savedIds.includes(a.id) ? 1 : 0);
+          const sb = b.savedCount + (appState.savedIds.includes(b.id) ? 1 : 0);
+          return sb - sa;
+        });
+      } else {
+        list.sort((a, b) => b.createdOrder - a.createdOrder);
+      }
+      return list;
+    }
+
+    function renderListings() {
+      const grid = document.getElementById(`listings-grid`);
+      const empty = document.getElementById(`empty-state`);
+      const summary = document.getElementById(`results-summary`);
+      const heading = document.getElementById(`listings-heading`);
+      if (!grid || !empty) return;
+
+      const filtered = getFilteredListings();
+      if (summary) summary.textContent = `Showing ${filtered.length} ${filtered.length === 1 ? `item` : `items`}`;
+      if (heading) {
+        heading.textContent = appState.savedOnly
+          ? `Saved Campus Listings`
+          : appState.category === `All`
+            ? `All Campus Listings`
+            : `${appState.category} on Campus`;
+      }
+
+      if (filtered.length === 0) {
+        grid.innerHTML = ``;
+        empty.classList.add(`is-visible`);
+        return;
+      }
+      empty.classList.remove(`is-visible`);
+
+      grid.innerHTML = filtered.map(item => {
+        const seller = SELLERS[item.sellerCode] || SELLERS.ML;
+        const isSaved = appState.savedIds.includes(item.id);
+        const photoSrc = renderProductPhoto(item.photoKey);
+        const avatarSrc = renderSellerAvatar(item.sellerCode, seller);
+        const isFree = item.price === 0;
+        const priceLabel = isFree ? (item.modeBadge === `Trade Only` ? `$0` : `Free Swap`) : `$${item.price}`;
+        const savings = Math.max(0, (item.retailPrice || 0) - (item.price || 0));
+        const condClass = item.condition === `Brand New` ? `condition-badge is-new` : `condition-badge`;
+        const modeClass = (item.modeBadge === `Free Swap`) ? `mode-badge is-free` : `mode-badge`;
+
+        return `
+          <div class="card-wrapper">
+            <article class="listing-card">
+              <div class="listing-media" onclick="openDetailDrawer('${item.id}')">
+                <img src="${photoSrc}" alt="${item.title}">
+                <span class="${condClass}">${item.condition === `Free Swap` ? `Like New` : item.condition}</span>
+                <button type="button" class="save-btn ${isSaved ? `is-saved` : ``}" aria-label="${isSaved ? `Unsave` : `Save`} ${item.title}" onclick="toggleSave(event, '${item.id}')">
+                  <i data-lucide="heart" aria-hidden="true" width="18" height="18"></i>
+                </button>
+              </div>
+              <div class="listing-body">
+                <div class="price-row">
+                  <div class="price-main">
+                    <span class="price-figure ${isFree ? `is-free` : ``}">${priceLabel}</span>
+                    ${savings > 0 ? `<span class="savings-pill">Save $${savings}</span>` : ``}
+                  </div>
+                  <span class="${modeClass}">${item.modeBadge}</span>
+                </div>
+                <h3 class="listing-title" onclick="openDetailDrawer('${item.id}')">${item.title}</h3>
+                <p class="listing-note">${item.note}</p>
+                <div class="listing-zone-row">
+                  <i data-lucide="map-pin" aria-hidden="true" width="14" height="14"></i>
+                  <span>${item.zone}</span>
+                </div>
+                <div class="seller-footer">
+                  <div class="seller-mini">
+                    <img class="seller-avatar" src="${avatarSrc}" alt="${seller.name}">
+                    <div class="seller-meta">
+                      <span class="seller-name">${seller.name}</span>
+                      <span class="seller-verified">${seller.swaps} campus swaps</span>
+                    </div>
+                  </div>
+                  <button type="button" class="card-inspect-btn" onclick="openDetailDrawer('${item.id}')">Details</button>
+                </div>
+              </div>
+            </article>
+          </div>
+        `;
+      }).join(``);
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function syncFilterUI() {
+      const catAllBtn = document.getElementById(`cat-all-btn`);
+      if (catAllBtn) catAllBtn.classList.toggle(`is-active`, appState.category === `All`);
+
+      document.querySelectorAll(`.category-photo-card`).forEach(btn => {
+        btn.classList.toggle(`is-active`, btn.dataset.cat === appState.category);
+      });
+      document.querySelectorAll(`[data-mode]`).forEach(btn => {
+        btn.classList.toggle(`is-active`, btn.dataset.mode === appState.mode);
+      });
+
+      const zoneEl = document.getElementById(`zone-select`);
+      const sortEl = document.getElementById(`sort-select`);
+      const searchEl = document.getElementById(`search-input`);
+      const savedBtn = document.getElementById(`saved-only-btn`);
+
+      if (zoneEl) zoneEl.value = appState.zone;
+      if (sortEl) sortEl.value = appState.sort;
+      if (searchEl) searchEl.value = appState.search;
+      if (savedBtn) savedBtn.classList.toggle(`is-active`, appState.savedOnly);
+    }
+
+    // =========================================================================
+    // 5. INTERACTIVE HANDLERS (Hoisted function declarations)
+    // =========================================================================
+    function selectCategory(cat) {
+      appState.category = cat;
+      syncFilterUI();
+      renderListings();
+      persistState();
+    }
+
+    function selectMode(mode) {
+      appState.mode = mode;
+      syncFilterUI();
+      renderListings();
+      persistState();
+    }
+
+    function handleFilterChange() {
+      const searchEl = document.getElementById(`search-input`);
+      const zoneEl = document.getElementById(`zone-select`);
+      const sortEl = document.getElementById(`sort-select`);
+      if (searchEl) appState.search = searchEl.value;
+      if (zoneEl) appState.zone = zoneEl.value;
+      if (sortEl) appState.sort = sortEl.value;
+      renderListings();
+      persistState();
+    }
+
+    function toggleSavedOnly() {
+      appState.savedOnly = !appState.savedOnly;
+      syncFilterUI();
+      renderListings();
+    }
+
+    function jumpToZone(zone) {
+      appState.zone = zone;
+      appState.savedOnly = false;
+      syncFilterUI();
+      renderListings();
+      const grid = document.getElementById(`listings-heading`);
+      if (grid) grid.scrollIntoView({ behavior: `smooth`, block: `start` });
+      persistState();
+    }
+
+    function resetFilters() {
+      appState.category = `All`;
+      appState.mode = `All`;
+      appState.zone = `All`;
+      appState.sort = `newest`;
+      appState.search = ``;
+      appState.savedOnly = false;
+      syncFilterUI();
+      renderListings();
+      persistState();
+    }
+
+    function toggleSave(event, id) {
+      if (event) event.stopPropagation();
+      const idx = appState.savedIds.indexOf(id);
+      if (idx >= 0) {
+        appState.savedIds.splice(idx, 1);
+      } else {
+        appState.savedIds.push(id);
+      }
+      updateKPIsAndCounts();
+      renderListings();
+      if (appState.activeDetailId === id) {
+        updateDetailSaveBtn();
+      }
+      persistState();
+    }
+
+    function updateDetailSaveBtn() {
+      const btn = document.getElementById(`detail-save-btn`);
+      if (!btn || !appState.activeDetailId) return;
+      const isSaved = appState.savedIds.includes(appState.activeDetailId);
+      btn.textContent = isSaved ? `Saved to Hub` : `Save Item`;
+    }
+
+    function openDetailDrawer(id) {
+      const item = getAllListings().find(it => it.id === id);
+      if (!item) return;
+      appState.activeDetailId = id;
+
+      const seller = SELLERS[item.sellerCode] || SELLERS.ML;
+      const detailImg = document.getElementById(`detail-img`);
+      const detailPrice = document.getElementById(`detail-price`);
+      const detailSavings = document.getElementById(`detail-savings`);
+      const detailMode = document.getElementById(`detail-mode`);
+      const detailMeta = document.getElementById(`detail-meta-line`);
+      const detailTitle = document.getElementById(`detail-title`);
+      const detailDesc = document.getElementById(`detail-description`);
+      const detailMeetup = document.getElementById(`detail-meetup`);
+      const detailAvatar = document.getElementById(`detail-seller-avatar`);
+      const detailSellerName = document.getElementById(`detail-seller-name`);
+      const detailSellerBio = document.getElementById(`detail-seller-bio`);
+      const statusMsg = document.getElementById(`detail-status-msg`);
+      const noteInput = document.getElementById(`request-note-input`);
+
+      if (detailImg) detailImg.src = renderProductPhoto(item.photoKey);
+      if (detailPrice) detailPrice.textContent = item.price === 0 ? (item.modeBadge === `Trade Only` ? `$0` : `Free Swap`) : `$${item.price}`;
+      const savings = Math.max(0, (item.retailPrice || 0) - (item.price || 0));
+      if (detailSavings) {
+        detailSavings.style.display = savings > 0 ? `inline-block` : `none`;
+        detailSavings.textContent = `Save $${savings} vs. new retail`;
+      }
+      if (detailMode) {
+        detailMode.textContent = item.modeBadge;
+        detailMode.className = item.modeBadge === `Free Swap` ? `mode-badge is-free` : `mode-badge`;
+      }
+      if (detailMeta) detailMeta.textContent = `${item.category} · ${item.condition === `Free Swap` ? `Like New` : item.condition}`;
+      if (detailTitle) detailTitle.textContent = item.title;
+      if (detailDesc) detailDesc.textContent = item.note;
+      if (detailMeetup) detailMeetup.textContent = `${item.zone} · ${item.landmark}`;
+      if (detailAvatar) detailAvatar.src = renderSellerAvatar(item.sellerCode, seller);
+      if (detailSellerName) detailSellerName.textContent = seller.name;
+      if (detailSellerBio) detailSellerBio.textContent = `${seller.major} · ${seller.swaps} verified campus swaps`;
+      if (noteInput) noteInput.value = ``;
+
+      if (statusMsg) {
+        const existingReq = appState.requests.find(r => r.itemId === id);
+        if (existingReq) {
+          statusMsg.className = `inline-status is-success`;
+          statusMsg.textContent = `Meet-up requested for ${existingReq.window}. View anytime in Maya Lin’s Campus Hub.`;
+        } else {
+          statusMsg.className = `inline-status`;
+          statusMsg.textContent = ``;
+        }
+      }
+
+      updateDetailSaveBtn();
+      const drawer = document.getElementById(`detail-drawer`);
+      if (drawer) drawer.classList.add(`is-open`);
+    }
+
+    function toggleDetailSave() {
+      if (appState.activeDetailId) {
+        toggleSave(null, appState.activeDetailId);
+      }
+    }
+
+    function submitMeetupRequest(event) {
+      event.preventDefault();
+      const id = appState.activeDetailId;
+      const item = getAllListings().find(it => it.id === id);
+      const timeSel = document.getElementById(`request-time-select`);
+      const noteEl = document.getElementById(`request-note-input`);
+      const statusMsg = document.getElementById(`detail-status-msg`);
+      if (!item || !timeSel || !statusMsg) return;
+
+      const win = timeSel.value;
+      const note = noteEl ? noteEl.value.trim() : ``;
+
+      const existingIdx = appState.requests.findIndex(r => r.itemId === id);
+      const reqRecord = {
+        itemId: id,
+        title: item.title,
+        zone: item.zone,
+        landmark: item.landmark,
+        sellerCode: item.sellerCode,
+        photoKey: item.photoKey,
+        window: win,
+        note: note || `Meet at ${item.landmark}`
+      };
+
+      if (existingIdx >= 0) {
+        appState.requests[existingIdx] = reqRecord;
+      } else {
+        appState.requests.unshift(reqRecord);
+      }
+
+      statusMsg.className = `inline-status is-success`;
+      statusMsg.textContent = `Request sent to ${(SELLERS[item.sellerCode] || SELLERS.ML).name} for ${win}.`;
+      updateKPIsAndCounts();
+      persistState();
+    }
+
+    function openCreateDrawer() {
+      const status = document.getElementById(`create-status-msg`);
+      if (status) {
+        status.className = `inline-status`;
+        status.textContent = ``;
+      }
+      const drawer = document.getElementById(`create-drawer`);
+      if (drawer) drawer.classList.add(`is-open`);
+    }
+
+    function selectPhotoPreset(preset) {
+      appState.selectedPhotoPreset = preset;
+      document.querySelectorAll(`.photo-preset-btn`).forEach(btn => {
+        btn.classList.toggle(`is-selected`, btn.dataset.preset === preset);
+      });
+    }
+
+    function handleNewModeChange() {
+      const modeEl = document.getElementById(`new-mode`);
+      const priceEl = document.getElementById(`new-price`);
+      if (!modeEl || !priceEl) return;
+      if (modeEl.value === `Free Swap` || modeEl.value === `Trade Only`) {
+        priceEl.value = `0`;
+        priceEl.disabled = true;
+      } else {
+        priceEl.disabled = false;
+        if (Number(priceEl.value) === 0) priceEl.value = `20`;
+      }
+    }
+
+    function publishListing(event) {
+      event.preventDefault();
+      const titleEl = document.getElementById(`new-title`);
+      const catEl = document.getElementById(`new-category`);
+      const condEl = document.getElementById(`new-condition`);
+      const modeEl = document.getElementById(`new-mode`);
+      const priceEl = document.getElementById(`new-price`);
+      const retailEl = document.getElementById(`new-retail`);
+      const zoneEl = document.getElementById(`new-zone`);
+      const landmarkEl = document.getElementById(`new-landmark`);
+      const swapEl = document.getElementById(`new-swap-for`);
+      const notesEl = document.getElementById(`new-notes`);
+      const status = document.getElementById(`create-status-msg`);
+
+      if (!titleEl || !status) return;
+      const title = titleEl.value.trim();
+      if (title.length < 3) {
+        status.className = `inline-status is-error`;
+        status.textContent = `Please enter a descriptive item title (at least 3 characters).`;
+        return;
+      }
+
+      const rawMode = modeEl ? modeEl.value : `Sale or Swap`;
+      let normMode = `Swap / Trade`;
+      let badge = `Swap OK`;
+      if (rawMode === `For Sale Only`) { normMode = `For Sale`; badge = `For Sale`; }
+      else if (rawMode === `Trade Only`) { normMode = `Swap / Trade`; badge = `Trade Only`; }
+      else if (rawMode === `Free Swap`) { normMode = `Free Swaps`; badge = `Free Swap`; }
+
+      const price = (rawMode === `Free Swap` || rawMode === `Trade Only`) ? 0 : Math.max(0, Number(priceEl ? priceEl.value : 20));
+      const retailPrice = Math.max(price, Number(retailEl ? retailEl.value : price + 25));
+      const swapNote = swapEl && swapEl.value.trim() ? `Swap note: ${swapEl.value.trim()}. ` : ``;
+      const extraNotes = notesEl && notesEl.value.trim() ? notesEl.value.trim() : `Available for quick on-campus hand-off.`;
+
+      const newItem = {
+        id: `user-` + Date.now(),
+        title: title,
+        category: catEl ? catEl.value : `Textbooks`,
+        condition: condEl ? condEl.value : `Like New`,
+        mode: normMode,
+        modeBadge: badge,
+        price: price,
+        retailPrice: retailPrice,
+        note: swapNote + extraNotes,
+        zone: zoneEl ? zoneEl.value : `Main Quad & Library`,
+        landmark: landmarkEl && landmarkEl.value.trim() ? landmarkEl.value.trim() : `Main Library West Lobby`,
+        sellerCode: `ML`,
+        savedCount: 1,
+        photoKey: appState.selectedPhotoPreset || `preset-book`,
+        createdOrder: 100 + appState.userListings.length
+      };
+
+      appState.userListings.unshift(newItem);
+      const form = document.getElementById(`create-listing-form`);
+      if (form) form.reset();
+      if (priceEl) priceEl.disabled = false;
+      selectPhotoPreset(`preset-book`);
+
+      updateKPIsAndCounts();
+      renderListings();
+      persistState();
+      closeDrawer(`create-drawer`);
+    }
+
+    function openHubDrawer() {
+      renderHubContents();
+      const drawer = document.getElementById(`hub-drawer`);
+      if (drawer) drawer.classList.add(`is-open`);
+    }
+
+    function renderHubContents() {
+      const savedContainer = document.getElementById(`hub-saved-list`);
+      const reqContainer = document.getElementById(`hub-requests-list`);
+      const userContainer = document.getElementById(`hub-user-listings`);
+      const all = getAllListings();
+
+      if (savedContainer) {
+        const savedItems = all.filter(it => appState.savedIds.includes(it.id));
+        if (savedItems.length === 0) {
+          savedContainer.innerHTML = `<p style="color: var(--on-surface-variant); margin: 0;">No saved items yet. Tap the heart icon on any listing to bookmark it here.</p>`;
+        } else {
+          savedContainer.innerHTML = savedItems.map(it => `
+            <div class="hub-item-row">
+              <img src="${renderProductPhoto(it.photoKey)}" alt="${it.title}">
+              <div style="flex: 1; min-width: 0;">
+                <div style="font-weight: 600; font-size: 0.9rem;">${it.title}</div>
+                <div style="font-size: 0.8rem; color: var(--on-surface-variant);">${it.price === 0 ? it.modeBadge : `$` + it.price} · ${it.zone}</div>
+              </div>
+              <button type="button" class="card-inspect-btn" onclick="closeDrawer('hub-drawer'); openDetailDrawer('${it.id}')">View</button>
+            </div>
+          `).join(``);
+        }
+      }
+
+      if (reqContainer) {
+        if (appState.requests.length === 0) {
+          reqContainer.innerHTML = `<p style="color: var(--on-surface-variant); margin: 0;">No active meet-up requests yet. Open any listing to propose a campus swap time.</p>`;
+        } else {
+          reqContainer.innerHTML = appState.requests.map(req => `
+            <div class="hub-item-row">
+              <img src="${renderProductPhoto(req.photoKey)}" alt="${req.title}">
+              <div style="flex: 1; min-width: 0;">
+                <div style="font-weight: 600; font-size: 0.9rem;">${req.title}</div>
+                <div style="font-size: 0.8rem; color: var(--tertiary); font-weight: 600;">${req.window} · ${req.landmark}</div>
+              </div>
+              <button type="button" class="card-inspect-btn" onclick="cancelRequest('${req.itemId}')">Cancel</button>
+            </div>
+          `).join(``);
+        }
+      }
+
+      if (userContainer) {
+        if (appState.userListings.length === 0) {
+          userContainer.innerHTML = `<p style="color: var(--on-surface-variant); margin: 0;">You haven’t posted an item yet. Click “List an Item” to share something across campus.</p>`;
+        } else {
+          userContainer.innerHTML = appState.userListings.map(it => `
+            <div class="hub-item-row">
+              <img src="${renderProductPhoto(it.photoKey)}" alt="${it.title}">
+              <div style="flex: 1; min-width: 0;">
+                <div style="font-weight: 600; font-size: 0.9rem;">${it.title}</div>
+                <div style="font-size: 0.8rem; color: var(--on-surface-variant);">${it.price === 0 ? it.modeBadge : `$` + it.price} · ${it.zone}</div>
+              </div>
+              <button type="button" class="card-inspect-btn" onclick="removeUserListing('${it.id}')">Remove</button>
+            </div>
+          `).join(``);
+        }
+      }
+    }
+
+    function cancelRequest(itemId) {
+      appState.requests = appState.requests.filter(r => r.itemId !== itemId);
+      updateKPIsAndCounts();
+      renderHubContents();
+      persistState();
+    }
+
+    function removeUserListing(itemId) {
+      appState.userListings = appState.userListings.filter(it => it.id !== itemId);
+      appState.savedIds = appState.savedIds.filter(id => id !== itemId);
+      updateKPIsAndCounts();
+      renderListings();
+      renderHubContents();
+      persistState();
+    }
+
+    function closeDrawer(drawerId) {
+      const drawer = document.getElementById(drawerId);
+      if (drawer) drawer.classList.remove(`is-open`);
+    }
+
+    function handleBackdropClick(event, drawerId) {
+      if (event.target && event.target.id === drawerId) {
+        closeDrawer(drawerId);
+      }
+    }
+
+    // =========================================================================
+    // 6. INITIALIZATION & PHOTOGRAPHIC POPULATION
+    // =========================================================================
+    function hydrateStaticPhotography() {
+      const heroImg = document.getElementById(`hero-banner-img`);
+      if (heroImg) heroImg.src = renderHeroPhoto();
+
+      const sealImg = document.getElementById(`brand-seal-img`);
+      if (sealImg) sealImg.src = renderProductPhoto(`brand-seal`);
+
+      const mayaSrc = renderSellerAvatar(`ML`, SELLERS.ML);
+      const mayaAvatar = document.getElementById(`maya-avatar-img`);
+      const hubAvatar = document.getElementById(`hub-profile-avatar`);
+      if (mayaAvatar) mayaAvatar.src = mayaSrc;
+      if (hubAvatar) hubAvatar.src = mayaSrc;
+
+      const catMappings = [
+        [`cat-img-Textbooks`, `cat-textbooks`],
+        [`cat-img-Dorm`, `cat-dorm`],
+        [`cat-img-Electronics`, `cat-electronics`],
+        [`cat-img-Clothing`, `cat-clothing`],
+        [`cat-img-Free`, `cat-free`],
+        [`feat-img-meetups`, `feat-meetups`],
+        [`feat-img-circular`, `feat-circular`],
+        [`feat-img-verified`, `feat-verified`],
+        [`preset-img-book`, `preset-book`],
+        [`preset-img-tech`, `preset-tech`],
+        [`preset-img-dorm`, `preset-dorm`],
+        [`preset-img-apparel`, `preset-apparel`]
+      ];
+      catMappings.forEach(([elId, photoKey]) => {
+        const el = document.getElementById(elId);
+        if (el) el.src = renderProductPhoto(photoKey);
+      });
+    }
+
+    async function initApp() {
+      hydrateStaticPhotography();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (Array.isArray(saved.savedIds)) appState.savedIds = saved.savedIds;
+            if (Array.isArray(saved.requests)) appState.requests = saved.requests;
+            if (Array.isArray(saved.userListings)) appState.userListings = saved.userListings;
+            if (saved.category) appState.category = saved.category;
+            if (saved.mode) appState.mode = saved.mode;
+            if (saved.zone) appState.zone = saved.zone;
+            if (saved.sort) appState.sort = saved.sort;
+          }
+        } catch (err) {
+          // Continue with default state
+        }
+      }
+
+      syncFilterUI();
+      updateKPIsAndCounts();
+      renderListings();
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`keydown`, function(e) {
+      if (e.key === `Escape`) {
+        closeDrawer(`detail-drawer`);
+        closeDrawer(`create-drawer`);
+        closeDrawer(`hub-drawer`);
+      }
+    });
+
+    initApp();
+  </script>
+</body>
+</html>
